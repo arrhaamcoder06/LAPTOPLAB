@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="laptoplab-api-url" content="" />
+  <title>LAPTOPLAB // System Command Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-rgb-mode="rainbow" data-rgb-enabled="true">
+  <!-- Ambient RGB backdrop glow -->
+  <div class="rgb-ambient-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar rgb-panel" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <polygon points="18,2 33,10.5 33,25.5 18,34 3,25.5 3,10.5" stroke="currentColor" stroke-width="2" />
+            <polygon points="18,8 27,13 27,23 18,28 9,23 9,13" stroke="currentColor" stroke-width="1.5" opacity="0.65" />
+            <circle cx="18" cy="18" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">LAPTOP<span class="brand-accent">LAB</span></span>
+          <span class="brand-tag">COMMAND CENTER v0.2</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" type="button" data-view="overview" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Overview</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="diagnostics">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          <span>Hardware Diagnostics</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="benchmark">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 20V10M18 20V4M6 20v-4" />
+          </svg>
+          <span>Benchmark Lab</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="comparison">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="5" width="8" height="14" rx="1.5" />
+            <rect x="14" y="5" width="8" height="14" rx="1.5" />
+            <path d="M10 12h4" />
+          </svg>
+          <span>Laptop Comparison</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M8 13h8M8 17h5" />
+          </svg>
+          <span>Health Reports</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="rgb-mini-strip" aria-hidden="true"></div>
+        <div class="sidebar-api-box">
+          <div class="status-row">
+            <span id="sidebar-api-dot" class="status-dot checking"></span>
+            <span id="sidebar-api-label" class="status-label">Checking API...</span>
+          </div>
+          <div class="status-meta">
+            <span>SQLite:</span>
+            <strong id="sidebar-db-label">--</strong>
+          </div>
+          <div class="status-meta">
+            <span>Latency:</span>
+            <strong id="sidebar-latency-label">--</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-column">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="view-title" class="view-title">Overview Dashboard</h1>
+            <p id="view-subtitle" class="view-subtitle">Live API telemetry, browser runtime probes, and hardware readiness</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="topbar-api-pill" class="api-pill checking" title="FastAPI Backend Status">
+            <span class="pulse-dot"></span>
+            <span id="topbar-api-text">API: Checking...</span>
+          </div>
+          <button id="quick-rgb-cycle" class="btn btn-ghost" type="button" title="Cycle RGB Mode">
+            <span class="rgb-swatch" aria-hidden="true"></span>
+            <span id="quick-rgb-label">RGB: Rainbow</span>
+          </button>
+          <button id="refresh-all-btn" class="btn btn-primary" type="button">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 4v6h-6M1 20v-6h6" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Sync Telemetry</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content-area">
+        <!-- ==================== 1. OVERVIEW DASHBOARD ==================== -->
+        <section id="view-overview" class="view-section active" aria-labelledby="view-title">
+          <!-- Hardware Info Cards (CPU, GPU, RAM, Battery) -->
+          <div class="grid-4 hardware-grid">
+            <!-- CPU Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="badge-icon cyan">CPU</span>
+                  <div>
+                    <h3>Processor</h3>
+                    <span id="cpu-subtitle-label" class="muted-label">Host CPU Telemetry</span>
+                  </div>
+                </div>
+                <span id="cpu-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div class="meter-row">
+                <div id="cpu-radial" class="radial-meter unavailable" aria-label="CPU usage meter">
+                  <svg viewBox="0 0 80 80">
+                    <circle class="meter-track" cx="40" cy="40" r="32" />
+                    <circle id="cpu-meter-fill" class="meter-fill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201" />
+                  </svg>
+                  <span id="cpu-radial-value" class="radial-value">N/A</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-item">
+                    <span>Model</span>
+                    <strong id="cpu-name-value" class="truncate" title="">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Temperature</span>
+                    <strong id="cpu-temp-value" class="unavailable-text">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Cores / Clock</span>
+                    <strong id="cpu-threads-value">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Sensor / Sync</span>
+                    <strong id="cpu-source-value" class="source-tag truncate" title="">Probing...</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- GPU Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="badge-icon blue">GPU</span>
+                  <div>
+                    <h3>Graphics</h3>
+                    <span class="muted-label">Adapter &amp; Driver</span>
+                  </div>
+                </div>
+                <span id="gpu-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div class="meter-row">
+                <div class="radial-meter unavailable" aria-label="GPU load meter unavailable">
+                  <svg viewBox="0 0 80 80">
+                    <circle class="meter-track" cx="40" cy="40" r="32" />
+                    <circle class="meter-fill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201" />
+                  </svg>
+                  <span class="radial-value">N/A</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-item">
+                    <span>Adapter</span>
+                    <strong id="gpu-renderer-value" class="truncate" title="">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Temperature</span>
+                    <strong id="gpu-temp-value" class="unavailable-text">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Driver</span>
+                    <strong id="gpu-driver-value" class="truncate" title="">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Sensor / Sync</span>
+                    <strong id="gpu-source-value" class="source-tag truncate" title="">Probing...</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- RAM Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="badge-icon purple">RAM</span>
+                  <div>
+                    <h3>Memory</h3>
+                    <span class="muted-label">Physical Allocation</span>
+                  </div>
+                </div>
+                <span id="ram-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div class="meter-row">
+                <div id="ram-radial" class="radial-meter unavailable" aria-label="RAM usage meter">
+                  <svg viewBox="0 0 80 80">
+                    <circle class="meter-track" cx="40" cy="40" r="32" />
+                    <circle id="ram-meter-fill" class="meter-fill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201" />
+                  </svg>
+                  <span id="ram-radial-value" class="radial-value">N/A</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-item">
+                    <span>Used / Total</span>
+                    <strong id="ram-usage-value">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Available</span>
+                    <strong id="ram-device-value">Probing...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Source</span>
+                    <strong id="ram-source-value" class="source-tag">Probing...</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Battery Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="badge-icon green">PWR</span>
+                  <div>
+                    <h3>Battery</h3>
+                    <span class="muted-label">Power &amp; Charging</span>
+                  </div>
+                </div>
+                <span id="battery-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div class="meter-row">
+                <div id="battery-radial" class="radial-meter unavailable" aria-label="Battery level meter">
+                  <svg viewBox="0 0 80 80">
+                    <circle class="meter-track" cx="40" cy="40" r="32" />
+                    <circle id="battery-meter-fill" class="meter-fill" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201" />
+                  </svg>
+                  <span id="battery-radial-value" class="radial-value">N/A</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-item">
+                    <span>Power State</span>
+                    <strong id="battery-state-value">Checking...</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Wear / Wattage</span>
+                    <strong class="unavailable-text">Unavailable</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Source</span>
+                    <strong id="battery-source-value" class="source-tag">Battery API</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Middle Row: System Health Overview + Latency Chart & Quick Diagnostics -->
+          <div class="grid-2-wide">
+            <!-- System Health Overview -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h2>System Health Overview</h2>
+                  <p class="card-desc">Live FastAPI + SQLite status &amp; telemetry channel availability</p>
+                </div>
+                <span id="health-overall-badge" class="pill pill-neutral">Checking</span>
+              </div>
+
+              <div class="health-split">
+                <div class="health-metrics">
+                  <div class="health-kv">
+                    <span>FastAPI Endpoint</span>
+                    <strong id="health-api-url">http://127.0.0.1:8000</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>API Status</span>
+                    <strong id="health-api-state">Checking...</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>SQLite Database</span>
+                    <strong id="health-db-state">Checking...</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>Host OS</span>
+                    <strong id="health-os-host">Checking...</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>Storage Free</span>
+                    <strong id="health-disk-summary">Checking...</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>Last Probe</span>
+                    <strong id="health-last-checked">--</strong>
+                  </div>
+                  <div class="health-kv">
+                    <span>Hardware Service</span>
+                    <strong id="health-hw-service">Checking...</strong>
+                  </div>
+                </div>
+
+                <!-- Live API Latency Sparkline Chart -->
+                <div class="chart-panel">
+                  <div class="chart-header">
+                    <span>API Response Latency (ms)</span>
+                    <strong id="latency-latest-readout">-- ms</strong>
+                  </div>
+                  <div class="sparkline-wrapper">
+                    <svg id="latency-chart" viewBox="0 0 320 110" preserveAspectRatio="none" role="img" aria-label="API latency history chart">
+                      <defs>
+                        <linearGradient id="latencyAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.45" />
+                          <stop offset="100%" stop-color="var(--accent-cyan)" stop-opacity="0.02" />
+                        </linearGradient>
+                      </defs>
+                      <line x1="0" y1="27" x2="320" y2="27" class="chart-grid-line" />
+                      <line x1="0" y1="55" x2="320" y2="55" class="chart-grid-line" />
+                      <line x1="0" y1="83" x2="320" y2="83" class="chart-grid-line" />
+                      <path id="latency-area" d="" fill="url(#latencyAreaGrad)" />
+                      <path id="latency-line" d="" fill="none" stroke="var(--accent-cyan)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                      <g id="latency-points"></g>
+                    </svg>
+                  </div>
+                  <div class="telemetry-bar-group">
+                    <div class="bar-label-row">
+                      <span>Channel Readiness</span>
+                      <span id="readiness-ratio">0 / 6 Active</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="readiness-bar" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Quick Diagnostic Buttons & Benchmark Summary -->
+            <div class="stack-col">
+              <article class="card rgb-card">
+                <div class="card-header">
+                  <div>
+                    <h2>Quick Diagnostics</h2>
+                    <p class="card-desc">Run real backend &amp; browser probes</p>
+                  </div>
+                </div>
+                <div class="quick-actions-grid">
+                  <button id="btn-diag-api" class="action-tile" type="button">
+                    <span class="action-title">Ping FastAPI</span>
+                    <span class="action-sub">Verify /health &amp; latency</span>
+                  </button>
+                  <button id="btn-diag-root" class="action-tile" type="button">
+                    <span class="action-title">Check API Root</span>
+                    <span class="action-sub">Inspect GET / payload</span>
+                  </button>
+                  <button id="btn-diag-browser" class="action-tile" type="button">
+                    <span class="action-title">Probe Capabilities</span>
+                    <span class="action-sub">CPU threads, WebGL, Power</span>
+                  </button>
+                  <button id="btn-diag-sweep" class="action-tile accent-tile" type="button">
+                    <span class="action-title">Full Diagnostic Sweep</span>
+                    <span class="action-sub">Run all live checks &amp; log</span>
+                  </button>
+                </div>
+              </article>
+
+              <article class="card rgb-card">
+                <div class="card-header">
+                  <div>
+                    <h2>Benchmark Summary</h2>
+                    <p class="card-desc">Browser runtime test vs native hardware</p>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" type="button" data-jump-view="benchmark">Open Lab</button>
+                </div>
+                <div class="bench-summary-grid">
+                  <div class="bench-mini-stat">
+                    <span>Browser CPU</span>
+                    <strong id="overview-bench-score">Not Run</strong>
+                  </div>
+                  <div class="bench-mini-stat">
+                    <span>Browser RAM</span>
+                    <strong id="overview-bench-ram">Not Run</strong>
+                  </div>
+                  <div class="bench-mini-stat">
+                    <span>Native CPU / GPU</span>
+                    <strong class="unavailable-text">Unavailable</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h2>Recent Activity</h2>
+                <p class="card-desc">Real events from API probes, diagnostics, and benchmark runs</p>
+              </div>
+              <button id="clear-activity-btn" class="btn btn-sm btn-ghost" type="button">Clear Log</button>
+            </div>
+            <ul id="recent-activity-list" class="activity-list"></ul>
+          </article>
+        </section>
+
+        <!-- ==================== 2. HARDWARE DIAGNOSTICS ==================== -->
+        <section id="view-diagnostics" class="view-section" aria-label="Hardware Diagnostics">
+          <div class="card rgb-card banner-notice">
+            <div>
+              <h2>Hardware, Display &amp; Network Diagnostics</h2>
+              <p class="card-desc">
+                Real host hardware detection via FastAPI + <code>psutil</code> combined with browser display diagnostics and live network latency probes. Unsupported sensors are marked <code>Unavailable</code>.
+              </p>
+            </div>
+            <div class="btn-group">
+              <button id="diag-run-all-btn" class="btn btn-primary" type="button">Run Full Diagnostics</button>
+              <button id="diag-run-network-btn" class="btn btn-ghost" type="button">Test Network Latency</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Host System, CPU, RAM &amp; GPU</h3>
+                  <p class="card-desc">Detected via FastAPI system info service</p>
+                </div>
+                <span id="diag-sys-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div id="diag-live-table" class="diag-table"></div>
+            </article>
+
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Storage &amp; Disk Capacity</h3>
+                  <p class="card-desc">Mounted partitions &amp; available space</p>
+                </div>
+                <span id="diag-disk-pill" class="pill pill-neutral">Probing...</span>
+              </div>
+              <div id="diag-disk-list" class="diag-table"></div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Display Diagnostics (Browser)</h3>
+                  <p class="card-desc">Screen geometry, color gamut, DPI scaling &amp; refresh estimate</p>
+                </div>
+                <button id="diag-refresh-hz-btn" class="btn btn-sm btn-ghost" type="button">Measure Hz</button>
+              </div>
+              <div id="diag-display-table" class="diag-table"></div>
+            </article>
+
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Network Connectivity &amp; Latency</h3>
+                  <p class="card-desc">DNS lookup, TCP RTT probes &amp; local adapters</p>
+                </div>
+                <span id="diag-net-pill" class="pill pill-neutral">Not Tested</span>
+              </div>
+              <div id="diag-network-table" class="diag-table"></div>
+            </article>
+          </div>
+
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Thermal Sensors &amp; Temperature Monitoring</h3>
+                <p id="diag-thermal-updated" class="card-desc">Sensor availability, source, and last update time</p>
+              </div>
+              <span id="diag-thermal-pill" class="pill pill-neutral">Probing...</span>
+            </div>
+            <div id="diag-thermal-table" class="diag-table"></div>
+          </article>
+
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Unavailable Hardware Sensors</h3>
+                <p class="card-desc">Metrics not exposed on this OS/driver without dedicated kernel telemetry</p>
+              </div>
+              <span class="pill pill-unavailable">Not Fabricated</span>
+            </div>
+            <div id="diag-unavailable-table" class="diag-table"></div>
+          </article>
+        </section>
+
+        <!-- ==================== 3. BENCHMARK LAB ==================== -->
+        <section id="view-benchmark" class="view-section" aria-label="Benchmark Lab">
+          <div class="card rgb-card banner-notice">
+            <div>
+              <h2>Browser Benchmark Laboratory</h2>
+              <p class="card-desc">
+                Executes repeatable JavaScript CPU compute and TypedArray memory-processing tests inside your browser.
+                These reflect <strong>browser runtime performance</strong> — not native OS, C++, or physical RAM hardware bandwidth.
+              </p>
+            </div>
+            <div class="btn-group">
+              <button id="export-bench-btn" class="btn btn-ghost" type="button">Export Results JSON</button>
+              <button id="clear-bench-history-btn" class="btn btn-ghost" type="button">Clear History</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- CPU Benchmark Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Browser CPU Compute Benchmark</h3>
+                  <p class="card-desc">Repeatable JS math workload with start/stop &amp; safe duration</p>
+                </div>
+                <span class="pill pill-ok">Browser JS</span>
+              </div>
+
+              <div class="bench-toolbar">
+                <label class="field inline-field">
+                  <span>Duration</span>
+                  <select id="bench-cpu-duration" class="select-input">
+                    <option value="2000" selected>2 seconds</option>
+                    <option value="4000">4 seconds</option>
+                    <option value="6000">6 seconds</option>
+                    <option value="10000">10 seconds (Max)</option>
+                  </select>
+                </label>
+                <div class="btn-group">
+                  <button id="run-cpu-bench-btn" class="btn btn-primary" type="button">Start CPU Test</button>
+                  <button id="stop-cpu-bench-btn" class="btn btn-ghost" type="button" disabled>Stop</button>
+                </div>
+              </div>
+
+              <div class="bench-controls-meta">
+                <div class="telemetry-bar-group">
+                  <div class="bar-label-row">
+                    <span id="cpu-bench-status-text">Ready to run CPU workload</span>
+                    <span id="cpu-bench-elapsed">0.00s · 0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="cpu-bench-progress-bar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-results-grid">
+                <div class="bench-stat-card">
+                  <span>Operations / sec</span>
+                  <strong id="bench-cpu-ops-sec">--</strong>
+                  <small>Actual JS compute rate</small>
+                </div>
+                <div class="bench-stat-card">
+                  <span>Frame Pacing</span>
+                  <strong id="bench-cpu-fps">--</strong>
+                  <small>rAF loop cadence</small>
+                </div>
+                <div class="bench-stat-card">
+                  <span>Elapsed / Ops</span>
+                  <strong id="bench-cpu-total-ops">--</strong>
+                  <small>Wall-clock &amp; total ops</small>
+                </div>
+              </div>
+
+              <canvas id="bench-visualizer" class="bench-canvas" width="600" height="130" aria-label="CPU benchmark throughput visualizer"></canvas>
+            </article>
+
+            <!-- RAM Benchmark Card -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Browser RAM Allocation &amp; Array Test</h3>
+                  <p class="card-desc">Browser memory throughput only — NOT physical RAM hardware bandwidth</p>
+                </div>
+                <span class="pill pill-unavailable">Browser Memory</span>
+              </div>
+
+              <div class="bench-toolbar">
+                <label class="field inline-field">
+                  <span>Buffer Cap</span>
+                  <select id="bench-ram-size" class="select-input">
+                    <option value="16" selected>16 MB (Safe)</option>
+                    <option value="32">32 MB (Medium)</option>
+                    <option value="64">64 MB (Max Cap)</option>
+                  </select>
+                </label>
+                <label class="field inline-field">
+                  <span>Duration</span>
+                  <select id="bench-ram-duration" class="select-input">
+                    <option value="2000" selected>2 seconds</option>
+                    <option value="4000">4 seconds</option>
+                    <option value="6000">6 seconds</option>
+                  </select>
+                </label>
+                <div class="btn-group">
+                  <button id="run-ram-bench-btn" class="btn btn-primary" type="button">Start RAM Test</button>
+                  <button id="stop-ram-bench-btn" class="btn btn-ghost" type="button" disabled>Stop</button>
+                </div>
+              </div>
+
+              <div class="bench-controls-meta">
+                <div class="telemetry-bar-group">
+                  <div class="bar-label-row">
+                    <span id="ram-bench-status-text">Ready to run TypedArray memory pass</span>
+                    <span id="ram-bench-elapsed">0.00s · 0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="ram-bench-progress-bar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bench-results-grid">
+                <div class="bench-stat-card">
+                  <span>Array Throughput</span>
+                  <strong id="bench-ram-throughput">--</strong>
+                  <small>Browser JS MB/s</small>
+                </div>
+                <div class="bench-stat-card">
+                  <span>Data Processed</span>
+                  <strong id="bench-ram-processed">--</strong>
+                  <small>Read + write volume</small>
+                </div>
+                <div class="bench-stat-card">
+                  <span>Buffer / Time</span>
+                  <strong id="bench-ram-duration-val">--</strong>
+                  <small>Strict capped allocation</small>
+                </div>
+              </div>
+
+              <div class="muted-note">
+                Allocates a single bounded <code>Float64Array</code> up to 64 MB, measures sequential write &amp; sum passes, and releases the buffer immediately on completion or stop.
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2-wide">
+            <!-- Saved Benchmark History -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h3>Benchmark Run History</h3>
+                  <p class="card-desc">Saved locally in your browser from real completed or stopped runs</p>
+                </div>
+                <span id="bench-history-count" class="pill pill-neutral">0 Runs</span>
+              </div>
+              <div id="bench-history-wrap" class="table-scroll"></div>
+            </article>
+
+            <!-- Native Hardware Suite -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h2>Native Hardware Suite</h2>
+                  <p class="card-desc">Direct OS / GPU / NVMe benchmark instrumentation</p>
+                </div>
+                <span class="pill pill-unavailable">Unavailable</span>
+              </div>
+              <div class="diag-table">
+                <div class="diag-row">
+                  <span>Multi-Core Native CPU Stress</span>
+                  <strong class="unavailable-text">Unavailable</strong>
+                </div>
+                <div class="diag-row">
+                  <span>Physical RAM Hardware Bandwidth</span>
+                  <strong class="unavailable-text">Unavailable</strong>
+                </div>
+                <div class="diag-row">
+                  <span>GPU Shader / Raytrace Suite</span>
+                  <strong class="unavailable-text">Unavailable</strong>
+                </div>
+                <div class="diag-row">
+                  <span>NVMe Sequential Read / Write</span>
+                  <strong class="unavailable-text">Unavailable</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 4. LAPTOP DATABASE & COMPARISON ==================== -->
+        <section id="view-comparison" class="view-section" aria-label="Laptop Comparison">
+          <div class="card rgb-card banner-notice">
+            <div>
+              <h2>Laptop Database &amp; Comparison Engine</h2>
+              <p class="card-desc">
+                Backed by SQLite via FastAPI (<code>/api/laptops</code>). Preloaded records are clearly marked <code>Sample / Demo</code> and are approximate demo specs — not verified benchmark or retail claims. Comparison selections are saved locally in your browser.
+              </p>
+            </div>
+            <div class="btn-group">
+              <span id="compare-count-pill" class="pill pill-neutral">0 Selected</span>
+              <button id="reload-laptops-btn" class="btn btn-ghost" type="button">Reload Catalog</button>
+              <button id="clear-compare-btn" class="btn btn-ghost" type="button">Clear Selection</button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Search &amp; Filter Laptop Catalog</h3>
+                <p class="card-desc">Filter SQLite entries by keyword, brand, CPU, GPU, or maximum price</p>
+              </div>
+              <span id="catalog-total-pill" class="pill pill-neutral">Loading...</span>
+            </div>
+            <form id="laptop-filter-form" class="filter-bar">
+              <label class="field">
+                <span>Search</span>
+                <input id="filter-search" type="text" placeholder="Brand, model, CPU, GPU..." />
+              </label>
+              <label class="field">
+                <span>Brand</span>
+                <input id="filter-brand" type="text" placeholder="e.g. ASUS, Lenovo" />
+              </label>
+              <label class="field">
+                <span>CPU</span>
+                <input id="filter-cpu" type="text" placeholder="e.g. Ryzen 9, Core i7" />
+              </label>
+              <label class="field">
+                <span>GPU</span>
+                <input id="filter-gpu" type="text" placeholder="e.g. RTX 4070, M3" />
+              </label>
+              <label class="field">
+                <span>Max Price (USD)</span>
+                <input id="filter-max-price" type="number" min="0" placeholder="e.g. 1600" />
+              </label>
+              <div class="filter-actions">
+                <button id="apply-filters-btn" class="btn btn-primary" type="submit">Apply Filters</button>
+                <button id="reset-filters-btn" class="btn btn-ghost" type="button">Reset</button>
+              </div>
+            </form>
+            <div id="laptops-status-banner" class="status-banner" hidden></div>
+          </article>
+
+          <!-- Laptop Catalog Table -->
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Laptop Inventory</h3>
+                <p class="card-desc">Select 2 or more laptops to compare side-by-side</p>
+              </div>
+            </div>
+            <div id="laptop-catalog-wrap" class="table-scroll"></div>
+          </article>
+
+          <!-- Single Laptop Detail Card (shown on Inspect) -->
+          <article id="laptop-detail-card" class="card rgb-card" hidden>
+            <div class="card-header">
+              <div>
+                <h3 id="detail-laptop-title">Laptop Details</h3>
+                <p id="detail-laptop-subtitle" class="card-desc"></p>
+              </div>
+              <button id="close-detail-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+            </div>
+            <div id="detail-laptop-grid" class="diag-table"></div>
+          </article>
+
+          <!-- Side-by-Side Comparison Matrix -->
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Side-by-Side Comparison Matrix</h3>
+                <p class="card-desc">Highlights specification differences and transparent numeric indicators across selected laptops</p>
+              </div>
+              <span id="compare-diff-pill" class="pill pill-neutral">Select 2+ laptops</span>
+            </div>
+            <div id="compare-table-wrap" class="table-scroll"></div>
+          </article>
+
+          <!-- Add Laptop Form -->
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Add Laptop to SQLite Database</h3>
+                <p class="card-desc">Persists a new specification record via <code>POST /api/laptops</code></p>
+              </div>
+            </div>
+            <form id="compare-form" class="form-grid-3">
+              <label class="field">
+                <span>Brand *</span>
+                <input id="cmp-brand" type="text" placeholder="e.g. MSI" required maxlength="80" />
+              </label>
+              <label class="field">
+                <span>Model *</span>
+                <input id="cmp-name" type="text" placeholder="e.g. Raider GE78" required maxlength="140" />
+              </label>
+              <label class="field">
+                <span>CPU *</span>
+                <input id="cmp-cpu" type="text" placeholder="e.g. Intel Core i9-14900HX" required maxlength="140" />
+              </label>
+              <label class="field">
+                <span>GPU *</span>
+                <input id="cmp-gpu" type="text" placeholder="e.g. RTX 4080 Laptop" required maxlength="140" />
+              </label>
+              <label class="field">
+                <span>RAM (GB) *</span>
+                <input id="cmp-ram" type="number" min="1" max="512" placeholder="32" required />
+              </label>
+              <label class="field">
+                <span>Storage (GB) *</span>
+                <input id="cmp-storage" type="number" min="16" max="16384" placeholder="1024" required />
+              </label>
+              <label class="field">
+                <span>Storage Type *</span>
+                <input id="cmp-storage-type" type="text" value="NVMe SSD" required maxlength="40" />
+              </label>
+              <label class="field">
+                <span>Display *</span>
+                <input id="cmp-display" type="text" placeholder="e.g. 16.0&quot; 2560x1600 IPS" required maxlength="140" />
+              </label>
+              <label class="field">
+                <span>Refresh Rate (Hz) *</span>
+                <input id="cmp-refresh" type="number" min="30" max="600" value="144" required />
+              </label>
+              <label class="field">
+                <span>Battery (Wh, optional)</span>
+                <input id="cmp-battery" type="number" step="0.1" min="1" max="200" placeholder="e.g. 90" />
+              </label>
+              <label class="field">
+                <span>Approx. Price USD (optional)</span>
+                <input id="cmp-price" type="number" min="0" max="25000" placeholder="e.g. 1899" />
+              </label>
+              <label class="field">
+                <span>Notes (optional)</span>
+                <input id="cmp-notes" type="text" placeholder="Optional spec notes" maxlength="280" />
+              </label>
+              <div class="form-actions">
+                <button id="add-laptop-submit-btn" class="btn btn-primary" type="submit">Save to Database</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- ==================== 5. HEALTH REPORTS & TEST HISTORY ==================== -->
+        <section id="view-reports" class="view-section" aria-label="Health Reports and Testing History">
+          <div class="card rgb-card banner-notice">
+            <div>
+              <h2>Health Reports &amp; Testing History</h2>
+              <p class="card-desc">
+                Generate downloadable gaming-themed PDF Health Reports from verified system, display, network, and benchmark telemetry, and manage persistent SQLite test history.
+              </p>
+            </div>
+            <div class="btn-group">
+              <button id="download-pdf-report-btn" class="btn btn-primary" type="button">Download PDF Report</button>
+              <button id="generate-report-btn" class="btn btn-ghost" type="button">Save Diagnostic Snapshot</button>
+              <button id="export-report-btn" class="btn btn-ghost" type="button">Export JSON</button>
+            </div>
+          </div>
+
+          <div id="reports-status-banner" class="status-banner" hidden></div>
+
+          <article class="card rgb-card">
+            <div class="card-header">
+              <div>
+                <h3>Unified Testing History (SQLite)</h3>
+                <p class="card-desc">Persistent diagnostic snapshots, network probes, and browser benchmark results</p>
+              </div>
+              <div class="btn-group">
+                <span id="reports-count-pill" class="pill pill-neutral">0 Entries</span>
+                <select id="history-category-filter" class="select-input compact-select" aria-label="Filter history by category">
+                  <option value="all">All Categories</option>
+                  <option value="benchmark">Benchmarks</option>
+                  <option value="diagnostic">Diagnostics</option>
+                  <option value="network">Network</option>
+                  <option value="snapshot">Snapshots &amp; PDFs</option>
+                </select>
+                <button id="refresh-history-btn" class="btn btn-sm btn-ghost" type="button">Refresh</button>
+                <button id="clear-history-btn" class="btn btn-sm btn-ghost" type="button">Clear History</button>
+              </div>
+            </div>
+
+            <div id="clear-history-confirm-bar" class="confirm-bar" hidden>
+              <span>Are you sure you want to permanently clear the SQLite testing history?</span>
+              <div class="btn-group">
+                <button id="confirm-clear-history-btn" class="btn btn-sm btn-primary" type="button">Confirm Clear</button>
+                <button id="cancel-clear-history-btn" class="btn btn-sm btn-ghost" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <div id="reports-list" class="table-scroll"></div>
+          </article>
+
+          <!-- Test History Detail Viewer -->
+          <article id="history-detail-card" class="card rgb-card" hidden>
+            <div class="card-header">
+              <div>
+                <h3 id="history-detail-title">Test Result Details</h3>
+                <p id="history-detail-subtitle" class="card-desc"></p>
+              </div>
+              <button id="close-history-detail-btn" class="btn btn-sm btn-ghost" type="button">Close</button>
+            </div>
+            <div id="history-detail-summary" class="diag-table"></div>
+            <pre id="history-detail-json" class="json-pre"></pre>
+          </article>
+        </section>
+
+        <!-- ==================== 6. SETTINGS ==================== -->
+        <section id="view-settings" class="view-section" aria-label="Settings">
+          <div class="grid-2">
+            <!-- Universal RGB & Theme Settings -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h2>Universal RGB Engine</h2>
+                  <p class="card-desc">Browser-based animated borders, edge glow, sidebar rail, and ambient lighting</p>
+                </div>
+                <span id="settings-theme-badge" class="pill pill-ok">Rainbow</span>
+              </div>
+
+              <div class="settings-group rgb-toggle-row">
+                <div>
+                  <label class="setting-label" for="rgb-enabled-toggle">Enable RGB Lighting</label>
+                  <p class="muted-label">Toggle all animated RGB borders, glows, and background effects</p>
+                </div>
+                <label class="switch" aria-label="Enable RGB Lighting">
+                  <input id="rgb-enabled-toggle" type="checkbox" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="settings-group">
+                <label class="setting-label" for="rgb-mode-select">RGB Mode</label>
+                <select id="rgb-mode-select" class="select-input">
+                  <option value="rainbow">Rainbow (Flowing Spectrum)</option>
+                  <option value="cyberpunk">Cyberpunk (Purple, Pink &amp; Cyan)</option>
+                  <option value="fire">Fire (Orange, Red &amp; Yellow)</option>
+                  <option value="ice">Ice (Blue, Cyan &amp; White)</option>
+                  <option value="static">Static (Single Selected Colour)</option>
+                </select>
+              </div>
+
+              <div class="settings-group">
+                <span class="setting-label">Quick Mode Presets</span>
+                <div class="theme-grid" role="radiogroup" aria-label="RGB Mode Presets">
+                  <button class="theme-option" type="button" data-rgb-choice="rainbow">
+                    <span class="swatch rainbow"></span>
+                    <span>Rainbow</span>
+                  </button>
+                  <button class="theme-option" type="button" data-rgb-choice="cyberpunk">
+                    <span class="swatch cyberpunk"></span>
+                    <span>Cyberpunk</span>
+                  </button>
+                  <button class="theme-option" type="button" data-rgb-choice="fire">
+                    <span class="swatch fire"></span>
+                    <span>Fire</span>
+                  </button>
+                  <button class="theme-option" type="button" data-rgb-choice="ice">
+                    <span class="swatch ice"></span>
+                    <span>Ice</span>
+                  </button>
+                  <button class="theme-option" type="button" data-rgb-choice="static">
+                    <span class="swatch static-preview"></span>
+                    <span>Static Colour</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="static-color-group" class="settings-group">
+                <div class="bar-label-row">
+                  <label class="setting-label" for="rgb-static-color">Static Mode Colour</label>
+                  <span id="rgb-static-hex">#00F0FF</span>
+                </div>
+                <div class="static-color-row">
+                  <input id="rgb-static-color" class="color-picker" type="color" value="#00f0ff" />
+                  <div class="static-swatches">
+                    <button class="color-dot" type="button" data-static-swatch="#00f0ff" style="background:#00f0ff" aria-label="Cyan"></button>
+                    <button class="color-dot" type="button" data-static-swatch="#2979ff" style="background:#2979ff" aria-label="Electric Blue"></button>
+                    <button class="color-dot" type="button" data-static-swatch="#a855f7" style="background:#a855f7" aria-label="Purple"></button>
+                    <button class="color-dot" type="button" data-static-swatch="#ff2a85" style="background:#ff2a85" aria-label="Neon Pink"></button>
+                    <button class="color-dot" type="button" data-static-swatch="#10b981" style="background:#10b981" aria-label="Emerald"></button>
+                    <button class="color-dot" type="button" data-static-swatch="#ff6b00" style="background:#ff6b00" aria-label="Orange"></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-group">
+                <div class="bar-label-row">
+                  <label class="setting-label" for="rgb-speed-range">Animation Speed</label>
+                  <span id="rgb-speed-val">4.0s cycle (Balanced)</span>
+                </div>
+                <input id="rgb-speed-range" type="range" min="1" max="10" step="1" value="6" />
+              </div>
+
+              <div class="settings-group">
+                <div class="bar-label-row">
+                  <label class="setting-label" for="rgb-brightness-range">RGB Brightness</label>
+                  <span id="rgb-brightness-val">85%</span>
+                </div>
+                <input id="rgb-brightness-range" type="range" min="15" max="100" step="5" value="85" />
+              </div>
+            </article>
+
+            <!-- Backend Connection Settings -->
+            <article class="card rgb-card">
+              <div class="card-header">
+                <div>
+                  <h2>Backend Connection Settings</h2>
+                  <p class="card-desc">Configure FastAPI endpoint &amp; polling cadence</p>
+                </div>
+              </div>
+
+              <form id="api-settings-form" class="settings-stack">
+                <label class="field">
+                  <span>FastAPI Base URL</span>
+                  <input id="api-url-input" type="url" value="http://127.0.0.1:8000" required />
+                </label>
+
+                <label class="field">
+                  <span>Auto-Poll Interval</span>
+                  <select id="poll-interval-select" class="select-input">
+                    <option value="0">Manual Only</option>
+                    <option value="5000">Every 5 seconds</option>
+                    <option value="15000" selected>Every 15 seconds</option>
+                    <option value="30000">Every 30 seconds</option>
+                  </select>
+                </label>
+
+                <div class="btn-group">
+                  <button class="btn btn-primary" type="submit">Save &amp; Test Connection</button>
+                  <button id="reset-settings-btn" class="btn btn-ghost" type="button">Reset Defaults</button>
+                </div>
+              </form>
+
+              <div class="muted-note">
+                Authentication / login is intentionally disabled for Milestone 2.
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
