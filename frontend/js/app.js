@@ -662,224 +662,198 @@
     }
   }
 
-  function renderHardwareCards() {
-    const sys = state.systemDiagnostics;
+  function renderLatencyChart() {
 
-    // 1. CPU Card
-    const cpuPill = document.getElementById("cpu-pill");
-    const cpuNameEl = document.getElementById("cpu-name-value");
-    const cpuTempEl = document.getElementById("cpu-temp-value");
-    const cpuThreadsEl = document.getElementById("cpu-threads-value");
-    const cpuSourceEl = document.getElementById("cpu-source-value");
-    const cpuUpdated = sys?.cpu?.temperature_checked_at ? formatTime(new Date(sys.cpu.temperature_checked_at)) : formatTime();
+function renderHardwareCards() {
+  // IMPORTANT:
+  // These cards display visitor-browser information only.
+  // Backend diagnostics describe the Render server, not the visitor's laptop.
 
-    if (sys?.cpu) {
-      const cpu = sys.cpu;
-      setRadialMeter("cpu-radial", "cpu-meter-fill", "cpu-radial-value", cpu.usage_percent);
-      if (cpuPill) {
-        cpuPill.textContent = cpu.temperature_available ? `${cpu.temperature_celsius} °C` : "Temp Unavailable";
-        cpuPill.className = `pill ${cpu.temperature_available ? "pill-ok" : "pill-unavailable"}`;
-      }
-      if (cpuNameEl) {
-        cpuNameEl.textContent = cpu.processor_name || "Unavailable";
-        cpuNameEl.title = cpu.processor_name || "";
-        cpuNameEl.className = cpu.processor_name && cpu.processor_name !== "Unavailable" ? "truncate" : "unavailable-text";
-      }
-      if (cpuTempEl) {
-        if (cpu.temperature_available && cpu.temperature_celsius !== null) {
-          cpuTempEl.textContent = `${cpu.temperature_celsius} °C`;
-          cpuTempEl.className = "";
-        } else {
-          cpuTempEl.textContent = "Unavailable";
-          cpuTempEl.className = "unavailable-text";
-        }
-      }
-      if (cpuThreadsEl) {
-        const coresStr = cpu.physical_cores && cpu.logical_cores
-          ? `${cpu.physical_cores}C / ${cpu.logical_cores}T`
-          : cpu.logical_cores ? `${cpu.logical_cores}T` : "Unavailable";
-        const clockStr = cpu.frequency?.current_mhz ? ` · ${Math.round(cpu.frequency.current_mhz)} MHz` : "";
-        cpuThreadsEl.textContent = `${coresStr}${clockStr}`;
-        cpuThreadsEl.className = "";
-      }
-      if (cpuSourceEl) {
-        const srcText = cpu.temperature_available ? `${cpu.temperature_source} · ${cpuUpdated}` : `Unavailable · ${cpuUpdated}`;
-        cpuSourceEl.textContent = srcText;
-        cpuSourceEl.title = cpu.temperature_note ? `${srcText} — ${cpu.temperature_note}` : srcText;
-      }
+  // 1. CPU Card
+  const cpuPill = document.getElementById("cpu-pill");
+  const cpuNameEl = document.getElementById("cpu-name-value");
+  const cpuTempEl = document.getElementById("cpu-temp-value");
+  const cpuThreadsEl = document.getElementById("cpu-threads-value");
+  const cpuSourceEl = document.getElementById("cpu-source-value");
+
+  setRadialMeter("cpu-radial", "cpu-meter-fill", "cpu-radial-value", null);
+
+  if (cpuPill) {
+    cpuPill.textContent = "Browser Limited";
+    cpuPill.className = "pill pill-unavailable";
+  }
+
+  if (cpuNameEl) {
+    cpuNameEl.textContent = "Not exposed by browser";
+    cpuNameEl.title = "Browsers do not provide reliable access to the exact CPU model.";
+    cpuNameEl.className = "unavailable-text";
+  }
+
+  if (cpuTempEl) {
+    cpuTempEl.textContent = "Not exposed";
+    cpuTempEl.className = "unavailable-text";
+  }
+
+  if (cpuThreadsEl) {
+    const threads = state.probes.cpuThreads;
+
+    cpuThreadsEl.textContent =
+      threads !== null ? `${threads} logical threads` : "Unavailable";
+
+    cpuThreadsEl.className =
+      threads !== null ? "" : "unavailable-text";
+  }
+
+  if (cpuSourceEl) {
+    cpuSourceEl.textContent = "Browser Hardware API";
+    cpuSourceEl.title =
+      "Logical thread count is a browser-provided hint, not an exact CPU specification.";
+  }
+
+  // 2. GPU Card
+  const gpuPill = document.getElementById("gpu-pill");
+  const gpuEl = document.getElementById("gpu-renderer-value");
+  const gpuTempEl = document.getElementById("gpu-temp-value");
+  const gpuDriverEl = document.getElementById("gpu-driver-value");
+  const gpuSourceEl = document.getElementById("gpu-source-value");
+
+  if (gpuPill) {
+    gpuPill.textContent = state.probes.webglSupported
+      ? "WebGL Detected"
+      : "Unavailable";
+
+    gpuPill.className = "pill pill-unavailable";
+  }
+
+  if (gpuEl) {
+    if (state.probes.gpuRenderer) {
+      gpuEl.textContent = state.probes.gpuRenderer;
+      gpuEl.title = state.probes.gpuRenderer;
+      gpuEl.className = "truncate";
     } else {
-      setRadialMeter("cpu-radial", "cpu-meter-fill", "cpu-radial-value", null);
-      if (cpuPill) {
-        cpuPill.textContent = "Backend Offline";
-        cpuPill.className = "pill pill-unavailable";
-      }
-      if (cpuNameEl) {
-        cpuNameEl.textContent = "Unavailable";
-        cpuNameEl.className = "unavailable-text";
-      }
-      if (cpuTempEl) {
-        cpuTempEl.textContent = "Unavailable";
-        cpuTempEl.className = "unavailable-text";
-      }
-      if (cpuThreadsEl) {
-        cpuThreadsEl.textContent = state.probes.cpuThreads !== null ? `${state.probes.cpuThreads} logical` : "Unavailable";
-        cpuThreadsEl.className = state.probes.cpuThreads !== null ? "" : "unavailable-text";
-      }
-      if (cpuSourceEl) cpuSourceEl.textContent = "Browser API";
-    }
-
-    // 2. GPU Card
-    const gpuPill = document.getElementById("gpu-pill");
-    const gpuEl = document.getElementById("gpu-renderer-value");
-    const gpuTempEl = document.getElementById("gpu-temp-value");
-    const gpuDriverEl = document.getElementById("gpu-driver-value");
-    const gpuSourceEl = document.getElementById("gpu-source-value");
-    const primaryGpu = sys?.gpu?.supported && sys.gpu.adapters.length > 0 ? sys.gpu.adapters[0] : null;
-    const gpuUpdated = primaryGpu?.checked_at ? formatTime(new Date(primaryGpu.checked_at)) : formatTime();
-
-    if (primaryGpu) {
-      const gpuTempAvailable = primaryGpu.temperature_available && primaryGpu.temperature_celsius !== null;
-      if (gpuPill) {
-        gpuPill.textContent = gpuTempAvailable ? `${primaryGpu.temperature_celsius} °C` : "Temp Unavailable";
-        gpuPill.className = `pill ${gpuTempAvailable ? "pill-ok" : "pill-unavailable"}`;
-      }
-      if (gpuEl) {
-        gpuEl.textContent = primaryGpu.name;
-        gpuEl.title = `${primaryGpu.vendor || "GPU"}: ${primaryGpu.name}`;
-        gpuEl.className = "truncate";
-      }
-      if (gpuTempEl) {
-        if (gpuTempAvailable) {
-          gpuTempEl.textContent = `${primaryGpu.temperature_celsius} °C`;
-          gpuTempEl.className = "";
-        } else {
-          gpuTempEl.textContent = "Unavailable";
-          gpuTempEl.className = "unavailable-text";
-        }
-      }
-      if (gpuDriverEl) {
-        gpuDriverEl.textContent = primaryGpu.driver_version || "Unavailable";
-        gpuDriverEl.className = primaryGpu.driver_version ? "truncate" : "unavailable-text";
-        gpuDriverEl.title = primaryGpu.driver_version || "";
-      }
-      if (gpuSourceEl) {
-        const srcText = gpuTempAvailable
-          ? `${primaryGpu.temperature_source} · ${gpuUpdated}`
-          : `${primaryGpu.vendor || "GPU"} (Unavailable) · ${gpuUpdated}`;
-        gpuSourceEl.textContent = srcText;
-        gpuSourceEl.title = primaryGpu.temperature_note || srcText;
-      }
-    } else {
-      if (gpuPill) {
-        gpuPill.textContent = "Temp Unavailable";
-        gpuPill.className = "pill pill-unavailable";
-      }
-      if (gpuEl) {
-        if (state.probes.gpuRenderer) {
-          gpuEl.textContent = state.probes.gpuRenderer;
-          gpuEl.title = state.probes.gpuRenderer;
-          gpuEl.className = "truncate";
-        } else {
-          gpuEl.textContent = "Unavailable";
-          gpuEl.className = "unavailable-text";
-        }
-      }
-      if (gpuTempEl) {
-        gpuTempEl.textContent = "Unavailable";
-        gpuTempEl.className = "unavailable-text";
-      }
-      if (gpuDriverEl) {
-        gpuDriverEl.textContent = "Unavailable";
-        gpuDriverEl.className = "unavailable-text";
-      }
-      if (gpuSourceEl) gpuSourceEl.textContent = state.probes.webglSupported ? "WebGL Context" : "Unavailable";
-    }
-
-    // 3. RAM Card
-    const ramPill = document.getElementById("ram-pill");
-    const ramUsageEl = document.getElementById("ram-usage-value");
-    const ramEl = document.getElementById("ram-device-value");
-    const ramSourceEl = document.getElementById("ram-source-value");
-
-    if (sys?.memory?.supported) {
-      const mem = sys.memory;
-      setRadialMeter("ram-radial", "ram-meter-fill", "ram-radial-value", mem.percent_used);
-      if (ramPill) {
-        ramPill.textContent = `${mem.total_gb} GB Total`;
-        ramPill.className = "pill pill-ok";
-      }
-      if (ramUsageEl) {
-        ramUsageEl.textContent = `${mem.used_gb} / ${mem.total_gb} GB`;
-        ramUsageEl.className = "";
-      }
-      if (ramEl) {
-        ramEl.textContent = `${mem.available_gb} GB free`;
-        ramEl.className = "";
-      }
-      if (ramSourceEl) ramSourceEl.textContent = "FastAPI / psutil";
-    } else {
-      setRadialMeter("ram-radial", "ram-meter-fill", "ram-radial-value", null);
-      if (ramPill) {
-        ramPill.textContent = "Live Usage N/A";
-        ramPill.className = "pill pill-unavailable";
-      }
-      if (ramUsageEl) {
-        ramUsageEl.textContent = "Unavailable";
-        ramUsageEl.className = "unavailable-text";
-      }
-      if (ramEl) {
-        if (state.probes.deviceMemoryGb !== null) {
-          ramEl.textContent = `~${state.probes.deviceMemoryGb} GB (cap)`;
-          ramEl.className = "";
-        } else {
-          ramEl.textContent = "Unavailable";
-          ramEl.className = "unavailable-text";
-        }
-      }
-      if (ramSourceEl) ramSourceEl.textContent = "Browser Hint";
-    }
-
-    // 4. Battery Card (prefer backend psutil, fallback to Browser Battery API)
-    const batPill = document.getElementById("battery-pill");
-    const batState = document.getElementById("battery-state-value");
-    const batSource = document.getElementById("battery-source-value");
-    const backendBat = sys?.battery;
-
-    if (backendBat?.supported && backendBat.percent !== null) {
-      setRadialMeter("battery-radial", "battery-meter-fill", "battery-radial-value", backendBat.percent);
-      if (batPill) {
-        batPill.textContent = backendBat.power_plugged ? "Charging / AC" : "Discharging";
-        batPill.className = "pill pill-ok";
-      }
-      if (batState) {
-        batState.textContent = backendBat.time_remaining_note || (backendBat.power_plugged ? "AC Power" : "On Battery");
-        batState.className = "";
-      }
-      if (batSource) batSource.textContent = "FastAPI / psutil";
-    } else if (state.probes.batterySupported && state.probes.batteryLevelPct !== null) {
-      setRadialMeter("battery-radial", "battery-meter-fill", "battery-radial-value", state.probes.batteryLevelPct);
-      if (batPill) {
-        batPill.textContent = state.probes.batteryCharging ? "Charging" : "Discharging";
-        batPill.className = "pill pill-ok";
-      }
-      if (batState) {
-        batState.textContent = state.probes.batteryCharging ? "AC / Charging" : "On Battery";
-        batState.className = "";
-      }
-      if (batSource) batSource.textContent = "Browser Battery API";
-    } else {
-      setRadialMeter("battery-radial", "battery-meter-fill", "battery-radial-value", null);
-      if (batPill) {
-        batPill.textContent = "Unavailable";
-        batPill.className = "pill pill-unavailable";
-      }
-      if (batState) {
-        batState.textContent = "Unavailable";
-        batState.className = "unavailable-text";
-      }
-      if (batSource) batSource.textContent = "Not Detected";
+      gpuEl.textContent = "Not exposed";
+      gpuEl.title = "GPU renderer information is unavailable.";
+      gpuEl.className = "unavailable-text";
     }
   }
+
+  if (gpuTempEl) {
+    gpuTempEl.textContent = "Not exposed";
+    gpuTempEl.className = "unavailable-text";
+  }
+
+  if (gpuDriverEl) {
+    gpuDriverEl.textContent = "Not exposed";
+    gpuDriverEl.className = "unavailable-text";
+  }
+
+  if (gpuSourceEl) {
+    gpuSourceEl.textContent = state.probes.webglSupported
+      ? "Browser WebGL"
+      : "WebGL Unavailable";
+
+    gpuSourceEl.title =
+      "WebGL renderer information may be masked by browser privacy settings.";
+  }
+
+  // 3. RAM Card
+  const ramPill = document.getElementById("ram-pill");
+  const ramUsageEl = document.getElementById("ram-usage-value");
+  const ramEl = document.getElementById("ram-device-value");
+  const ramSourceEl = document.getElementById("ram-source-value");
+
+  setRadialMeter("ram-radial", "ram-meter-fill", "ram-radial-value", null);
+
+  if (ramPill) {
+    ramPill.textContent = "Browser Estimate";
+    ramPill.className = "pill pill-unavailable";
+  }
+
+  if (ramUsageEl) {
+    ramUsageEl.textContent = "Live usage unavailable";
+    ramUsageEl.className = "unavailable-text";
+  }
+
+  if (ramEl) {
+    const memory = state.probes.deviceMemoryGb;
+
+    if (memory !== null) {
+      ramEl.textContent = `~${memory} GB (browser estimate)`;
+      ramEl.className = "";
+    } else {
+      ramEl.textContent = "Not exposed";
+      ramEl.className = "unavailable-text";
+    }
+  }
+
+  if (ramSourceEl) {
+    ramSourceEl.textContent = "Browser Device Memory API";
+    ramSourceEl.title =
+      "This is an approximate browser-provided memory value, not verified physical RAM.";
+  }
+
+  // 4. Battery Card
+  // Always prefer the visitor's browser Battery API.
+  // Never use backend battery data because that belongs to Render.
+
+  const batPill = document.getElementById("battery-pill");
+  const batState = document.getElementById("battery-state-value");
+  const batSource = document.getElementById("battery-source-value");
+
+  if (
+    state.probes.batterySupported &&
+    state.probes.batteryLevelPct !== null
+  ) {
+    setRadialMeter(
+      "battery-radial",
+      "battery-meter-fill",
+      "battery-radial-value",
+      state.probes.batteryLevelPct
+    );
+
+    if (batPill) {
+      batPill.textContent = state.probes.batteryCharging
+        ? "Charging"
+        : "Discharging";
+
+      batPill.className = "pill pill-ok";
+    }
+
+    if (batState) {
+      batState.textContent = state.probes.batteryCharging
+        ? "AC / Charging"
+        : "On Battery";
+
+      batState.className = "";
+    }
+
+    if (batSource) {
+      batSource.textContent = "Browser Battery API";
+    }
+  } else {
+    setRadialMeter(
+      "battery-radial",
+      "battery-meter-fill",
+      "battery-radial-value",
+      null
+    );
+
+    if (batPill) {
+      batPill.textContent = "Unavailable";
+      batPill.className = "pill pill-unavailable";
+    }
+
+    if (batState) {
+      batState.textContent = "Not exposed by browser";
+      batState.className = "unavailable-text";
+    }
+
+    if (batSource) {
+      batSource.textContent = "Browser API Unsupported";
+    }
+  }
+}
+
 
   function renderLatencyChart() {
     const lineEl = document.getElementById("latency-line");
