@@ -19,6 +19,10 @@ DEFAULT_DEV_ORIGINS = [
     "http://localhost:8000",
 ]
 
+DEFAULT_PROD_ORIGINS = [
+    "https://laptoplab.arrhaamjain.workers.dev",
+]
+
 
 def get_app_env() -> str:
     """Return the normalized application environment name."""
@@ -34,10 +38,10 @@ def get_database_url() -> str:
 
 
 def get_cors_origins() -> List[str]:
-    """Return allowed CORS origins from CORS_ORIGINS env var or safe local defaults."""
+    """Return allowed CORS origins from CORS_ORIGINS env var or safe environment defaults."""
     raw = os.getenv("CORS_ORIGINS", "").strip()
     if not raw:
-        return list(DEFAULT_DEV_ORIGINS) if get_app_env() != "production" else []
+        return list(DEFAULT_DEV_ORIGINS) if get_app_env() != "production" else list(DEFAULT_PROD_ORIGINS)
     if raw == "*":
         return ["*"]
     return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
