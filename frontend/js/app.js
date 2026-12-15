@@ -27,7 +27,7 @@
     if (metaUrl) {
       return metaUrl.replace(/\/+$/, "");
     }
-    return "http://127.0.0.1:8000";
+    return "https://laptoplab.onrender.com";
   }
 
   const DEFAULT_SETTINGS = {
