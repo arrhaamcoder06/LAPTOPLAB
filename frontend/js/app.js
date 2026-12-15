@@ -662,8 +662,6 @@
     }
   }
 
-  function renderLatencyChart() {
-
 function renderHardwareCards() {
   // IMPORTANT:
   // These cards display visitor-browser information only.
