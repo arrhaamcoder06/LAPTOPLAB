@@ -1,123 +1,128 @@
 # PROJECT_LAPTOPLAB
 
-**LAPTOPLAB** is a gaming-inspired laptop diagnostics, browser benchmarking, catalog comparison, and PDF health reporting web application built with **HTML/CSS/Vanilla JavaScript** on the frontend, **Python FastAPI** on the backend, and **SQLite** (via SQLAlchemy) for persistence.
+**LAPTOPLAB** is an independent Windows desktop hardware intelligence, system diagnostics, browser benchmarking, laptop comparison, and PDF health reporting suite built by **`arrhaamcoder_06`**.
+
+It pairs a native-feeling **Electron Windows Desktop Application** (with a PyInstaller-bundled local FastAPI backend and SQLite storage) alongside a hosted **Web Dashboard** and **Official Website**.
+
+---
+
+## Live Links & Release Status
+
+- **Official Website:** [https://laptoplab-8m7.pages.dev/](https://laptoplab-8m7.pages.dev/) *(Windows installer download is currently marked `Coming Soon` pending final clean-machine verification and GitHub Release publication)*
+- **Live Web Dashboard:** [https://laptoplab.arrhaamjain.workers.dev/](https://laptoplab.arrhaamjain.workers.dev/)
+- **Hosted API Health Check:** [https://laptoplab.onrender.com/health](https://laptoplab.onrender.com/health)
+- **GitHub Repository:** [https://github.com/arrhaamcoder06/LAPTOPLAB](https://github.com/arrhaamcoder06/LAPTOPLAB)
+
+> **Desktop App vs Web Dashboard Telemetry:** Running the **LaptopLab Windows Desktop App** reads actual hardware telemetry directly from your local Windows computer (`127.0.0.1`). Viewing the **Web Dashboard** in a standard browser queries the remote Render backend for backend diagnostics while clearly separating **Visitor Device Telemetry** using privacy-capped browser APIs (for example `navigator.deviceMemory` is capped by browsers and shown as `Browser Estimate`, never replaced with server RAM).
 
 ---
 
 ## Features
 
-- **Gaming Command Center UI & Universal RGB Engine**:
-  - Dark graphite aesthetic with responsive desktop sidebar and mobile off-canvas drawer.
-  - Continuous browser-based animated RGB lighting (`Rainbow`, `Cyberpunk`, `Fire`, `Ice`, `Static`) with speed, brightness, and enable/disable controls persisted in `localStorage`.
-- **Live Hardware, Display & Network Diagnostics**:
-  - Host OS, hostname, architecture, uptime, processor model, core counts, live CPU utilization & clock frequency, RAM/swap usage, mounted disk capacity/free space, battery charge/AC state, and GPU adapter identification via `psutil` and OS APIs.
-  - Browser-based display diagnostics (resolution, viewport, DPI scaling, color depth, gamut, HDR, and `requestAnimationFrame` refresh-rate estimate).
-  - Network adapter inspection, DNS lookup latency, and TCP RTT probes (`1.1.1.1:443`, `8.8.8.8:53`).
-  - Honest reporting: unsupported or restricted hardware sensors are explicitly marked `Unavailable` and never fabricated.
-- **Browser Benchmark Laboratory**:
-  - Repeatable JavaScript CPU compute workload (`ops/s`, `rAF` FPS, live visualizer) with configurable duration (`2s–10s`) and immediate Stop control.
-  - Bounded JavaScript `TypedArray` memory throughput test (`16–64 MB` strict safety cap) with immediate memory release and clear browser-runtime labeling.
-  - JSON export and persistent SQLite run history.
-- **Laptop Database & Side-by-Side Comparison Engine**:
-  - SQLite-backed catalog (`GET /api/laptops`, `GET /api/laptops/{id}`, `POST /api/laptops`, `DELETE /api/laptops/{id}`) pre-seeded with clearly labeled `Sample / Demo` records.
-  - Search and filtering by keyword, brand, CPU, GPU, and price range.
-  - Side-by-side comparison matrix highlighting differing specifications and transparent numeric indicators (e.g., Highest RAM, Highest Hz, Lowest Price).
-- **PDF Health Reports & Unified Test History**:
-  - Generates downloadable dark-themed gaming PDF Health Reports (`fpdf2`) containing system, CPU, RAM, storage, battery, GPU, display, network, and benchmark results with timestamp and explicit `Unavailable` callouts.
-  - Unified SQLite `test_history` store with category filtering, detail inspection, individual delete, and two-step confirmed clear history.
+- **Windows Desktop Hardware Diagnostics (Local Mode):**
+  - Detects host OS, hostname, architecture, uptime, processor model, core counts, CPU utilization & frequency, installed RAM/swap, mounted disk volumes & free space, battery percentage/AC status, GPU adapter identification, and supported CPU/GPU temperature readings.
+  - Honest reporting: sensors or metrics blocked by hardware/drivers/permissions are explicitly displayed as `Unavailable` and never fabricated.
+- **Gaming Command Center UI & Animated RGB Engine:**
+  - Dark graphite aesthetic with responsive desktop sidebar and mobile navigation.
+  - Continuous browser-based animated RGB modes (`Rainbow`, `Cyberpunk`, `Fire`, `Ice`, `Static`) with speed, brightness, enable/disable toggle, `localStorage` persistence, and `prefers-reduced-motion` support.
+- **Display & Network Diagnostics:**
+  - Screen resolution, viewport dimensions, DPI pixel ratio, color depth, gamut, HDR, and refresh-rate estimation.
+  - Network adapter listing, DNS lookup latency, TCP RTT latency probes (`1.1.1.1:443`, `8.8.8.8:53`), and live latency trend chart.
+- **Browser Benchmark Laboratory:**
+  - Repeatable JavaScript CPU compute benchmark (`ops/s`, `rAF` FPS, configurable duration, start/stop controls).
+  - Bounded `TypedArray` memory throughput test (capped at 64 MB) clearly labeled as browser memory performance rather than native physical RAM bandwidth.
+  - JSON export and persistent SQLite test history.
+- **Laptop Database & Side-by-Side Comparison:**
+  - SQLite-backed catalog (`GET /api/laptops`, `GET /api/laptops/{id}`, `POST /api/laptops`, `DELETE /api/laptops/{id}`) pre-seeded with clearly marked `Sample / Demo` records.
+  - Keyword & attribute filtering (`search`, `brand`, `cpu`, `gpu`, `max_price`) and multi-laptop comparison highlighting differing specs.
+- **PDF Health Reports & Unified Test History:**
+  - Generates downloadable PDF Health Reports (`fpdf2`) bundling verified host telemetry, visitor/browser probes, diagnostics, benchmark results, generation timestamp, and explicit `Unavailable` fields.
+  - Persists history entries in SQLite (`%APPDATA%\laptoplab\laptoplab.db` on Windows desktop).
+- **Desktop & Public API Security Controls:**
+  - Desktop launches bind exclusively to `127.0.0.1` and enforce a per-launch random `X-LaptopLab-Token` header invisible to renderer scripts.
+  - Public hosted mode (`APP_ENV=production`) applies proxy-aware IP rate limiting and blocks unauthenticated public `DELETE` mutations.
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: HTML5, CSS3 (`@property`, CSS Grid/Flexbox, custom properties), Vanilla JavaScript (ES6+), Canvas/SVG.
-- **Backend**: Python 3.8+, FastAPI, Uvicorn, SQLAlchemy, Pydantic, `psutil`, `fpdf2`, `python-dotenv`.
-- **Database**: SQLite (default locally; configurable via `DATABASE_URL`).
-- **Testing**: `pytest` + `httpx` / FastAPI `TestClient`.
+- **Desktop Shell:** Electron 35 + Electron Builder (Windows x64 NSIS installer)
+- **Frontend:** HTML5, CSS3 (`@property`, CSS Grid/Flexbox, custom properties), Vanilla JavaScript (ES6+), Canvas/SVG
+- **Backend:** Python 3.8+, FastAPI, Uvicorn, SQLAlchemy, Pydantic, `psutil`, `fpdf2`, `python-dotenv`, PyInstaller
+- **Database:** SQLite (`%APPDATA%\laptoplab\laptoplab.db` in Windows desktop; configurable via `DATABASE_URL`)
+- **Testing:** `pytest` + `httpx` / FastAPI `TestClient`, Electron smoke tests, `node --check`
 
 ---
 
-## Local Installation & Running
+## Documentation Index
 
-### 1. Clone and Activate Virtual Environment
+- [`RELEASE_NOTES.md`](RELEASE_NOTES.md) — LaptopLab v1.0.0 overview, improvements, SHA-256 verification, and known limitations.
+- [`INSTALLATION.md`](INSTALLATION.md) — Windows 10/11 desktop installation, SmartScreen notice, troubleshooting, and uninstallation.
+- [`SECURITY.md`](SECURITY.md) — Security reporting guidance, desktop token architecture, public protections, and scope boundaries.
+
+---
+
+## Developer Setup & Packaging (Local Development)
+
+### 1. Create and Activate Python Virtual Environment
 
 Windows PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-macOS / Linux:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 2. Install Dependencies
-
-```powershell
 pip install -r backend/requirements.txt
 ```
-*(Or from project root: `pip install -r requirements.txt`.)*
 
-### 3. Configure Environment Variables (Optional Locally)
-
-Copy `.env.example` to `.env` and adjust if needed:
-```powershell
-Copy-Item .env.example .env
-```
-
-### 4. Start the Backend (Development)
+### 2. Run Backend & Frontend Separately (Web Development)
 
 ```powershell
+# Terminal 1 — FastAPI backend
 uvicorn app.main:app --app-dir backend --reload
-```
 
-### 5. Start the Frontend (Local Static Server)
-
-```powershell
+# Terminal 2 — Static dashboard
 python -m http.server 5500 --directory frontend --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:5500` in your browser.
-
-### 6. Run Tests
+### 3. Run Electron Desktop App (Development)
 
 ```powershell
-pytest -v
+npm install
+npm run dev
+```
+
+### 4. Build Bundled Windows Desktop Installer (`dist\LaptopLab-Setup.exe`)
+
+```powershell
+npm run build:backend
+npm run build:win
+```
+
+### 5. Run Automated Tests
+
+```powershell
+.\.venv\Scripts\pytest.exe -v
+.\.venv\Scripts\python.exe -m compileall -q backend tests
+node --check frontend/js/app.js
+node --check electron/main.js
+node --check electron/preload.js
+node --check official-website/js/main.js
 ```
 
 ---
 
 ## API Documentation
 
-When the backend is running:
-- **Swagger UI**: `http://127.0.0.1:8000/docs`
-- **ReDoc**: `http://127.0.0.1:8000/redoc`
-- **OpenAPI JSON**: `http://127.0.0.1:8000/openapi.json`
+When running locally (default dev URL `http://127.0.0.1:8000` or dynamic desktop loopback port):
+- **Swagger UI:** `/docs`
+- **ReDoc:** `/redoc`
+- **OpenAPI JSON:** `/openapi.json`
 
-### Implemented Endpoints
-
-- `GET /` — API metadata & docs link
-- `GET /health` — Service & SQLite database connectivity check
-- `GET /api/diagnostics/system` — Full host OS, CPU, RAM, disk, battery, GPU, and `unavailable_metrics`
-- `GET /api/diagnostics/cpu` — Processor model, core counts, usage %, frequency
-- `GET /api/diagnostics/memory` — Physical RAM and swap usage
-- `GET /api/diagnostics/disks` — Storage partitions & free space
-- `GET /api/diagnostics/battery` — Battery percentage & AC state
-- `GET /api/diagnostics/gpu` — GPU adapter identification
-- `GET /api/diagnostics/network` — Interfaces, DNS lookup latency, TCP RTT probes
-- `GET /api/laptops` — List/search/filter laptops (`search`, `brand`, `cpu`, `gpu`, `min_price`, `max_price`)
-- `GET /api/laptops/{id}` — Get laptop details
-- `POST /api/laptops` — Create laptop record
-- `DELETE /api/laptops/{id}` — Delete laptop record
-- `GET /api/history` — List unified test history (`category`, `limit`)
-- `GET /api/history/{id}` — Get history entry details
-- `POST /api/history` — Save diagnostic snapshot or benchmark result
-- `DELETE /api/history/{id}` — Delete a history entry
-- `DELETE /api/history` — Clear all history (or by `category`)
-- `POST /api/reports/pdf` — Generate & download PDF Health Report (accepts optional browser display/benchmark payload)
-- `GET /api/reports/pdf` — Generate & download PDF Health Report from live backend telemetry
+Main routes:
+- `GET /` & `GET /health`
+- `GET /api/diagnostics/system`, `/cpu`, `/memory`, `/disks`, `/battery`, `/gpu`, `/network`, `/temperatures`
+- `GET /api/laptops`, `GET /api/laptops/{id}`, `POST /api/laptops`, `DELETE /api/laptops/{id}` *(public hosted `DELETE` blocked)*
+- `GET /api/history`, `GET /api/history/{id}`, `POST /api/history`, `DELETE /api/history/{id}`, `DELETE /api/history` *(public hosted `DELETE` blocked)*
+- `POST /api/reports/pdf` & `GET /api/reports/pdf`
 
 ---
 
@@ -126,46 +131,17 @@ When the backend is running:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `APP_ENV` | `development` | `development` or `production` |
-| `DATABASE_URL` | `sqlite:///./laptoplab.db` | SQLAlchemy DB URI. In production, point to a persistent disk or managed DB. |
-| `CORS_ORIGINS` | Local dev origins in dev; empty in prod | Comma-separated allowed frontend origins (e.g., `https://laptoplab-web.onrender.com`). |
-| `SEED_SAMPLE_LAPTOPS` | `true` | Seeds demo laptops when `laptops` table is empty. |
-
----
-
-## Production Deployment Guide (Render + Static Hosting)
-
-> **Important**: Never store persistent production SQLite files on an ephemeral container filesystem, as redeploys and restarts will wipe it. Always attach a persistent disk (e.g. Render Disk at `/var/data`) or use a managed PostgreSQL database (adding `psycopg2-binary` to `backend/requirements.txt`).
-
-### Option A: Deploy with Render Blueprint (`render.yaml`)
-
-1. Push the repository to GitHub/GitLab.
-2. In the Render Dashboard, choose **New + -> Blueprint** and connect the repository. Render reads [`render.yaml`](render.yaml):
-   - **`laptoplab-api` (Python Web Service)**:
-     - Build Command: `pip install -r backend/requirements.txt`
-     - Start Command (no `--reload`): `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`
-     - Health Check Path: `/health`
-     - Persistent Disk mounted at `/var/data` with `DATABASE_URL=sqlite:////var/data/laptoplab.db`
-   - **`laptoplab-web` (Static Site)**:
-     - Publish directory: `./frontend`
-3. Once `laptoplab-web` is assigned its live URL (e.g., `https://laptoplab-web.onrender.com`), set `CORS_ORIGINS=https://laptoplab-web.onrender.com` on the `laptoplab-api` service in Render.
-4. Connect the deployed frontend to the deployed backend using any of:
-   - Setting `<meta name="laptoplab-api-url" content="https://laptoplab-api.onrender.com">` in `frontend/index.html`, OR
-   - Opening the site with `?api=https://laptoplab-api.onrender.com`, OR
-   - Entering the backend URL in **Settings -> Backend Connection Settings**.
-
-### Production Start Command (Self-Hosted)
-
-```bash
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
-```
+| `DATABASE_URL` | `sqlite:///./laptoplab.db` | SQLAlchemy DB URI (desktop stores in `%APPDATA%\laptoplab\laptoplab.db`; production requires persistent disk/managed DB) |
+| `CORS_ORIGINS` | Dev origins in dev; `https://laptoplab.arrhaamjain.workers.dev` in prod | Comma-separated allowed origins (or `null,file://` in Electron) |
+| `SEED_SAMPLE_LAPTOPS` | `true` | Seeds demo laptops when `laptops` table is empty |
+| `LAPTOPLAB_DESKTOP` | unset | Set to `1` by Electron desktop host |
+| `LAPTOPLAB_LOCAL_TOKEN` | unset | Per-launch secret token injected automatically by Electron desktop host |
 
 ---
 
 ## Known Limitations
 
-- **OS Sensors**: On Windows without kernel sensor drivers (or `nvidia-smi` for NVIDIA GPUs), CPU package temperature, GPU core temperature/utilization, fan RPM, NVMe SMART wear, and battery cycle count are unavailable and displayed as `Unavailable`.
-- **Browser Benchmarks**: CPU (`ops/s`) and RAM (`MB/s`) benchmarks run in JavaScript inside the browser tab; they measure browser runtime performance rather than native C++/GPU/physical RAM hardware bandwidth.
-- **Browser-Only RGB**: RGB lighting affects the web dashboard UI only and does not control physical laptop keyboard LEDs or Aura Sync hardware.
-- **Host vs Client Diagnostics**: When deployed on a remote cloud server (such as Render), backend `/api/diagnostics/*` endpoints inspect the **hosting server** hardware, not the visitor's local laptop (browsers restrict direct OS hardware access for security).
-- **Sample Catalog Data**: Pre-seeded laptops are clearly tagged `Sample / Demo` and represent approximate demo specs rather than verified retail pricing or live benchmarks.
-- **Authentication**: User login / Google OAuth is intentionally not implemented in this MVP release.
+- **NSIS Installer Clean-Machine Test & Signing:** `dist\LaptopLab-Setup.exe` does not have an Authenticode code-signing certificate (SmartScreen prompts may appear) and awaits final interactive installation verification on a separate clean Windows 10/11 VM.
+- **Sensor Availability:** Temperature and vendor telemetry availability varies by laptop model, OS permissions, and driver exposure (`Unavailable` shown otherwise).
+- **Browser Benchmarks & RGB:** Benchmarks measure JavaScript execution speed/throughput in the browser engine; RGB effects style only the LaptopLab UI.
+- **Sample Catalog & Auth:** Pre-seeded catalog records are `Sample / Demo` data; user login/accounts are intentionally omitted in v1.0.0.
