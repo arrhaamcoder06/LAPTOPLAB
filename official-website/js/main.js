@@ -6,10 +6,10 @@
    * Set `available: true` and provide the official installer URL once published.
    */
   const INSTALLER_CONFIG = {
-    available: false,
-    releaseUrl: "",
+    available: true,
+    releaseUrl: "https://github.com/arrhaamcoder06/LAPTOPLAB/releases/download/v1.0.0/LaptopLab-Setup.exe",
     filename: "LaptopLab-Setup.exe",
-    statusLabel: "Coming Soon",
+    statusLabel: "v1.0.0 Available",
   };
 
   function initDownloadState() {
