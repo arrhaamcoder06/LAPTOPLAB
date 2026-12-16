@@ -9,7 +9,24 @@
     BENCH_HISTORY: "laptoplab_bench_history_v1",
   };
 
-  function resolveInitialApiBaseUrl() {
+  function isDesktopMode() {
+    return Boolean(window.laptoplabDesktop && window.laptoplabDesktop.isDesktop);
+  }
+
+  function isLoopbackApiUrl(url) {
+    if (isDesktopMode()) {
+      return true;
+    }
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.toLowerCase();
+      return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+    } catch {
+      return false;
+    }
+  }
+
+  function getQueryApiOverride() {
     try {
       const params = new URLSearchParams(window.location.search);
       const queryApi = params.get("api");
@@ -21,6 +38,29 @@
       }
     } catch {
       // Ignore malformed query override
+    }
+    return null;
+  }
+
+  function isHostedWebOrigin() {
+    if (isDesktopMode()) {
+      return false;
+    }
+    const proto = window.location.protocol;
+    if (proto !== "http:" && proto !== "https:") {
+      return false;
+    }
+    const host = (window.location.hostname || "").toLowerCase();
+    return host !== "127.0.0.1" && host !== "localhost" && host !== "::1" && host !== "[::1]";
+  }
+
+  function resolveInitialApiBaseUrl() {
+    if (isDesktopMode() && typeof window.laptoplabDesktop.apiBaseUrl === "string" && window.laptoplabDesktop.apiBaseUrl) {
+      return window.laptoplabDesktop.apiBaseUrl.replace(/\/+$/, "");
+    }
+    const queryOverride = getQueryApiOverride();
+    if (queryOverride) {
+      return queryOverride;
     }
     const metaTag = document.querySelector('meta[name="laptoplab-api-url"]');
     const metaUrl = metaTag?.getAttribute("content")?.trim();
@@ -126,9 +166,15 @@
     },
   };
 
-  if (
-    window.location.protocol === "https:" &&
-    /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(state.settings.apiBaseUrl || "")
+  const explicitQueryApi = getQueryApiOverride();
+  if (isDesktopMode() && window.laptoplabDesktop.apiBaseUrl) {
+    state.settings.apiBaseUrl = DEFAULT_SETTINGS.apiBaseUrl;
+    saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+  } else if (explicitQueryApi) {
+    state.settings.apiBaseUrl = explicitQueryApi;
+  } else if (
+    (window.location.protocol === "https:" || isHostedWebOrigin()) &&
+    /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(state.settings.apiBaseUrl || "")
   ) {
     state.settings.apiBaseUrl = DEFAULT_SETTINGS.apiBaseUrl;
     saveJson(STORAGE_KEYS.SETTINGS, state.settings);
@@ -814,8 +860,9 @@
     const ramUsageEl = document.getElementById("ram-usage-value");
     const ramEl = document.getElementById("ram-device-value");
     const ramSourceEl = document.getElementById("ram-source-value");
+    const localBackendActive = isLoopbackApiUrl(state.settings.apiBaseUrl);
 
-    if (sys?.memory?.supported) {
+    if (localBackendActive && sys?.memory?.supported) {
       const mem = sys.memory;
       setRadialMeter("ram-radial", "ram-meter-fill", "ram-radial-value", mem.percent_used);
       if (ramPill) {
@@ -830,11 +877,11 @@
         ramEl.textContent = `${mem.available_gb} GB free`;
         ramEl.className = "";
       }
-      if (ramSourceEl) ramSourceEl.textContent = "FastAPI / psutil";
+      if (ramSourceEl) ramSourceEl.textContent = isDesktopMode() ? "Windows Host / psutil" : "FastAPI / psutil";
     } else {
       setRadialMeter("ram-radial", "ram-meter-fill", "ram-radial-value", null);
       if (ramPill) {
-        ramPill.textContent = "Live Usage N/A";
+        ramPill.textContent = localBackendActive ? "Live Usage N/A" : "Browser Estimate";
         ramPill.className = "pill pill-unavailable";
       }
       if (ramUsageEl) {
@@ -843,14 +890,16 @@
       }
       if (ramEl) {
         if (state.probes.deviceMemoryGb !== null) {
-          ramEl.textContent = `~${state.probes.deviceMemoryGb} GB (cap)`;
+          ramEl.textContent = `~${state.probes.deviceMemoryGb} GB (Browser Cap)`;
           ramEl.className = "";
         } else {
           ramEl.textContent = "Unavailable";
           ramEl.className = "unavailable-text";
         }
       }
-      if (ramSourceEl) ramSourceEl.textContent = "Browser Hint";
+      if (ramSourceEl) {
+        ramSourceEl.textContent = localBackendActive ? "Browser Hint" : "Visitor Device (Remote Host RAM Excluded)";
+      }
     }
 
     // 4. Battery Card (prefer backend psutil, fallback to Browser Battery API)
@@ -1049,9 +1098,14 @@
         },
         { label: "CPU Clock Frequency", value: freqText, available: Boolean(sys.cpu?.frequency?.current_mhz) },
         {
-          label: "Memory (RAM)",
+          label: isLoopbackApiUrl(state.settings.apiBaseUrl) ? "Host Memory (RAM)" : "Backend Server Memory (RAM)",
           value: sys.memory.supported ? `${sys.memory.used_gb} GB / ${sys.memory.total_gb} GB (${sys.memory.percent_used}%)` : "Unavailable",
           available: sys.memory.supported,
+        },
+        {
+          label: "Client Memory Estimate",
+          value: state.probes.deviceMemoryGb !== null ? `~${state.probes.deviceMemoryGb} GB (Browser Cap)` : "Unavailable",
+          available: state.probes.deviceMemoryGb !== null,
         },
         { label: "GPU Adapter(s)", value: gpuList, available: Boolean(sys.gpu?.supported) },
         {
@@ -1792,11 +1846,23 @@
     }
   }
 
+  async function extractHttpErrorDetail(response) {
+    try {
+      const payload = await response.json();
+      if (payload && typeof payload.detail === "string" && payload.detail.trim()) {
+        return payload.detail.trim();
+      }
+    } catch {
+      // Ignore non-JSON error responses
+    }
+    return `HTTP ${response.status}`;
+  }
+
   async function deleteLaptopRecord(laptopId, label) {
     const baseUrl = state.settings.apiBaseUrl.replace(/\/+$/, "");
     try {
       const response = await fetch(`${baseUrl}/api/laptops/${laptopId}`, { method: "DELETE" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(await extractHttpErrorDetail(response));
 
       state.selectedCompareIds = state.selectedCompareIds.filter((id) => id !== laptopId);
       saveJson(STORAGE_KEYS.COMPARE_IDS, state.selectedCompareIds);
@@ -2208,7 +2274,7 @@
     const baseUrl = state.settings.apiBaseUrl.replace(/\/+$/, "");
     try {
       const response = await fetch(`${baseUrl}/api/history/${entryId}`, { method: "DELETE" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(await extractHttpErrorDetail(response));
       const detailCard = document.getElementById("history-detail-card");
       if (detailCard && !detailCard.hidden) detailCard.hidden = true;
       await fetchTestHistory(false);
@@ -2225,7 +2291,7 @@
     try {
       const qs = state.historyCategory && state.historyCategory !== "all" ? `?category=${encodeURIComponent(state.historyCategory)}` : "";
       const response = await fetch(`${baseUrl}/api/history${qs}`, { method: "DELETE" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(await extractHttpErrorDetail(response));
       const data = await response.json();
       if (confirmBar) confirmBar.hidden = true;
       const detailCard = document.getElementById("history-detail-card");
@@ -2303,6 +2369,22 @@
           display: { ...state.displayDiagnostics },
           network: state.networkDiagnostics && !state.networkDiagnostics.error ? state.networkDiagnostics : null,
           benchmarks: { cpu: latestCpu, ram: latestRam },
+          visitor_device: {
+            deviceMemoryGb: state.probes.deviceMemoryGb,
+            ram_gb_approx: state.probes.deviceMemoryGb,
+            ramNote:
+              state.probes.deviceMemoryGb !== null
+                ? "Browser navigator.deviceMemory approximate cap"
+                : "Unavailable in browser",
+            cpuThreads: state.probes.cpuThreads,
+            gpuRenderer: state.probes.gpuRenderer,
+            batterySupported: state.probes.batterySupported,
+            batteryLevelPct: state.probes.batteryLevelPct,
+            batteryCharging: state.probes.batteryCharging,
+            platform: state.probes.platform,
+            screen: state.probes.screen,
+            isLocalDesktop: isLoopbackApiUrl(baseUrl),
+          },
           save_snapshot: true,
         }),
       });
@@ -2718,12 +2800,20 @@
     // Settings: Backend API form
     const apiUrlInput = document.getElementById("api-url-input");
     const pollSelect = document.getElementById("poll-interval-select");
-    if (apiUrlInput) apiUrlInput.value = state.settings.apiBaseUrl;
+    if (apiUrlInput) {
+      apiUrlInput.value = state.settings.apiBaseUrl;
+      if (isDesktopMode()) {
+        apiUrlInput.readOnly = true;
+        apiUrlInput.title = "Managed automatically by the LaptopLab Windows desktop launcher (127.0.0.1).";
+      }
+    }
     if (pollSelect) pollSelect.value = String(state.settings.pollIntervalMs);
 
     document.getElementById("api-settings-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      state.settings.apiBaseUrl = apiUrlInput.value.trim().replace(/\/+$/, "") || DEFAULT_SETTINGS.apiBaseUrl;
+      state.settings.apiBaseUrl = isDesktopMode()
+        ? DEFAULT_SETTINGS.apiBaseUrl
+        : apiUrlInput.value.trim().replace(/\/+$/, "") || DEFAULT_SETTINGS.apiBaseUrl;
       state.settings.pollIntervalMs = Number(pollSelect.value);
       saveJson(STORAGE_KEYS.SETTINGS, state.settings);
       restartPolling();

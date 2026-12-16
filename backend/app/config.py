@@ -44,7 +44,11 @@ def get_cors_origins() -> List[str]:
         return list(DEFAULT_DEV_ORIGINS) if get_app_env() != "production" else list(DEFAULT_PROD_ORIGINS)
     if raw == "*":
         return ["*"]
-    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    return [
+        "file://" if origin.strip() == "file://" else origin.strip().rstrip("/")
+        for origin in raw.split(",")
+        if origin.strip()
+    ]
 
 
 def should_seed_sample_laptops() -> bool:

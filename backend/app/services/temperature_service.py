@@ -13,12 +13,68 @@ import os
 import platform
 import shutil
 import subprocess
+import threading
+import time
 from typing import Any, Dict, List, Optional
 import urllib.error
 import urllib.request
 
 
 _CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+_PROBE_CACHE_TTL_SEC = 3.0
+_CACHE_LOCK = threading.Lock()
+_LHM_HTTP_CACHE: Dict[str, Any] = {"key": None, "expires_at": 0.0, "value": None}
+_CIM_TEMP_CACHE: Dict[str, Any] = {"key": None, "expires_at": 0.0, "value": None}
+
+
+def clear_temperature_cache() -> None:
+    """Reset the short-lived sensor probe cache (primarily for tests)."""
+    with _CACHE_LOCK:
+        _LHM_HTTP_CACHE.update({"key": None, "expires_at": 0.0, "value": None})
+        _CIM_TEMP_CACHE.update({"key": None, "expires_at": 0.0, "value": None})
+
+
+def _get_cached_lhm_tree() -> Optional[Dict[str, Any]]:
+    """Return LHM HTTP tree using a short-lived cache keyed by function identity and URL."""
+    lhm_url = os.getenv("LHM_URL", "http://127.0.0.1:8085/data.json").strip()
+    cache_key = (id(_query_lhm_http), lhm_url)
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        if _LHM_HTTP_CACHE["key"] == cache_key and now < _LHM_HTTP_CACHE["expires_at"]:
+            return _LHM_HTTP_CACHE["value"]
+
+    value = _query_lhm_http()
+    with _CACHE_LOCK:
+        _LHM_HTTP_CACHE.update(
+            {
+                "key": cache_key,
+                "expires_at": time.monotonic() + _PROBE_CACHE_TTL_SEC,
+                "value": value,
+            }
+        )
+    return value
+
+
+def _get_cached_windows_cim_temperatures() -> Dict[str, Any]:
+    """Return Windows CIM temperature probes with short TTL deduplication within sweeps."""
+    cache_key = id(_query_windows_cim_temperatures)
+    now = time.monotonic()
+    with _CACHE_LOCK:
+        if _CIM_TEMP_CACHE["key"] == cache_key and now < _CIM_TEMP_CACHE["expires_at"]:
+            cached = _CIM_TEMP_CACHE["value"]
+            if isinstance(cached, dict):
+                return cached
+
+    value = _query_windows_cim_temperatures()
+    with _CACHE_LOCK:
+        _CIM_TEMP_CACHE.update(
+            {
+                "key": cache_key,
+                "expires_at": time.monotonic() + _PROBE_CACHE_TTL_SEC,
+                "value": value,
+            }
+        )
+    return value
 
 
 def _is_realistic_celsius(value: Optional[float]) -> bool:
@@ -232,7 +288,7 @@ def read_cpu_temperature(psutil_module: Any) -> Dict[str, Any]:
             pass
 
     # 2. Optional LibreHardwareMonitor HTTP JSON server
-    lhm_tree = _query_lhm_http()
+    lhm_tree = _get_cached_lhm_tree()
     if lhm_tree:
         extracted = _extract_lhm_http_temps(lhm_tree)
         if extracted["cpu"]:
@@ -251,7 +307,7 @@ def read_cpu_temperature(psutil_module: Any) -> Dict[str, Any]:
 
     # 3. Windows CIM: LibreHardwareMonitor/OpenHardwareMonitor WMI or non-admin ACPI ThermalZoneInformation
     if platform.system() == "Windows":
-        cim_data = _query_windows_cim_temperatures()
+        cim_data = _get_cached_windows_cim_temperatures()
 
         lhm_sensors = cim_data.get("lhm_sensors") or []
         cpu_lhm = [
@@ -309,22 +365,28 @@ def enrich_gpu_temperatures(adapters: List[Dict[str, Any]]) -> List[Dict[str, An
         return []
 
     lhm_gpu_temps: List[Dict[str, Any]] = []
-    lhm_tree = _query_lhm_http()
-    if lhm_tree:
-        lhm_gpu_temps = _extract_lhm_http_temps(lhm_tree).get("gpu") or []
+    needs_temp_fallback = any(a.get("temperature_celsius") is None for a in adapters)
+    if needs_temp_fallback:
+        lhm_tree = _get_cached_lhm_tree()
+        if lhm_tree:
+            lhm_gpu_temps = _extract_lhm_http_temps(lhm_tree).get("gpu") or []
 
-    if not lhm_gpu_temps and platform.system() == "Windows":
-        cim_data = _query_windows_cim_temperatures()
-        for s in cim_data.get("lhm_sensors") or []:
-            if not isinstance(s, dict):
-                continue
-            name_low = str(s.get("Name", "")).lower()
-            if "gpu" in name_low:
-                val = _parse_lhm_temp_value(s.get("Value"))
-                if val is not None:
-                    lhm_gpu_temps.append({"name": s.get("Name"), "celsius": val, "source": "LHM WMI"})
+        if not lhm_gpu_temps and platform.system() == "Windows":
+            cim_data = _get_cached_windows_cim_temperatures()
+            for s in cim_data.get("lhm_sensors") or []:
+                if not isinstance(s, dict):
+                    continue
+                name_low = str(s.get("Name", "")).lower()
+                if "gpu" in name_low:
+                    val = _parse_lhm_temp_value(s.get("Value"))
+                    if val is not None:
+                        lhm_gpu_temps.append({"name": s.get("Name"), "celsius": val, "source": "LHM WMI"})
 
-    amd_temps = _query_amd_smi_temps() if any(classify_gpu_vendor(a.get("name", ""), a.get("provider")) == "AMD" for a in adapters) else []
+    amd_temps = (
+        _query_amd_smi_temps()
+        if needs_temp_fallback and any(classify_gpu_vendor(a.get("name", ""), a.get("provider")) == "AMD" for a in adapters)
+        else []
+    )
 
     enriched: List[Dict[str, Any]] = []
     for adapter in adapters:

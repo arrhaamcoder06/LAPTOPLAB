@@ -1,8 +1,10 @@
 """Tests for PDF Health Report generation and SQLite Test History endpoints."""
 
 import os
+import re
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 from unittest.mock import patch
 
@@ -186,3 +188,60 @@ def test_pdf_report_handles_unavailable_hardware_gracefully() -> None:
 
     assert res.status_code == 200
     assert res.content.startswith(b"%PDF-")
+
+
+def _extract_pdf_text_streams(pdf_bytes: bytes) -> str:
+    """Decompress FlateDecode PDF content streams for assertion checks."""
+    chunks = []
+    for match in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", pdf_bytes, flags=re.DOTALL):
+        raw_stream = match.group(1)
+        try:
+            chunks.append(zlib.decompress(raw_stream).decode("latin-1", errors="replace"))
+        except zlib.error:
+            chunks.append(raw_stream.decode("latin-1", errors="replace"))
+    return "\n".join(chunks)
+
+
+def test_pdf_visitor_device_supports_camel_and_snake_case() -> None:
+    """Verify PDF visitor_device section populates cleanly for both camelCase and snake_case payloads."""
+    camel_payload = {
+        "visitor_device": {
+            "deviceMemoryGb": 8,
+            "cpuThreads": 4,
+            "gpuRenderer": "ANGLE (Intel HD Graphics 520)",
+            "batterySupported": True,
+            "batteryLevelPct": 82,
+            "batteryCharging": True,
+        },
+        "save_snapshot": False,
+    }
+    snake_payload = {
+        "visitor_device": {
+            "ram_gb_approx": 4,
+            "ram_note": "Browser navigator.deviceMemory approximate cap",
+            "cpu_threads": 8,
+            "gpu_renderer": "ANGLE (NVIDIA RTX 4060)",
+            "battery_supported": False,
+            "battery_level_pct": None,
+        },
+        "save_snapshot": False,
+    }
+
+    with TestClient(app) as client:
+        camel_res = client.post("/api/reports/pdf", json=camel_payload)
+        snake_res = client.post("/api/reports/pdf", json=snake_payload)
+
+    assert camel_res.status_code == 200
+    camel_text = _extract_pdf_text_streams(camel_res.content)
+    assert "Visitor Device RAM" in camel_text
+    assert "~8 GB" in camel_text
+    assert "4 logical threads" in camel_text
+    assert "Intel HD Graphics 520" in camel_text
+    assert "82% \\(Charging\\)" in camel_text or "82% (Charging)" in camel_text
+
+    assert snake_res.status_code == 200
+    snake_text = _extract_pdf_text_streams(snake_res.content)
+    assert "~4 GB" in snake_text
+    assert "8 logical threads" in snake_text
+    assert "NVIDIA RTX 4060" in snake_text
+    assert "Unavailable" in snake_text

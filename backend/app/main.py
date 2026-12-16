@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from .config import get_app_env, get_cors_origins, should_seed_sample_laptops
 from .database import SessionLocal, init_db
 from .routers import diagnostics_router, health_router, history_router, laptops_router, reports_router
+from .security import security_dispatch
 from .services.laptop_service import seed_sample_laptops
 
 logger = logging.getLogger("laptoplab")
@@ -36,14 +37,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.middleware("http")(security_dispatch)
+
 cors_origins = get_cors_origins()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
-    expose_headers=["Content-Disposition"],
+    allow_headers=["Content-Type", "Accept", "X-LaptopLab-Token"],
+    expose_headers=["Content-Disposition", "Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining"],
 )
 
 

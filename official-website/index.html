@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LaptopLab — Windows desktop laptop intelligence, hardware diagnostics, benchmarking, side-by-side comparison, and PDF health reports." />
+  <meta name="author" content="arrhaamcoder_06" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#06080f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LaptopLab" />
+  <meta property="og:title" content="LaptopLab — Know Your Laptop. Unlock Its Potential." />
+  <meta property="og:description" content="Local-first Windows desktop suite for real hardware diagnostics, repeatable CPU and memory benchmarks, side-by-side laptop comparisons, and PDF health reports." />
+  <meta property="og:image" content="assets/screenshots/overview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LaptopLab — Know Your Laptop. Unlock Its Potential." />
+  <meta name="twitter:description" content="Windows desktop hardware diagnostics, benchmarking, laptop comparisons, and PDF health reports." />
+  <title>LaptopLab — Know Your Laptop. Unlock Its Potential.</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-blue"></div>
+    <div class="ambient-orb orb-purple"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="container nav-container">
+      <a href="#top" class="brand" aria-label="LaptopLab Home">
+        <svg class="brand-logo" viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+          <polygon points="18,2 33,10.5 33,25.5 18,34 3,25.5 3,10.5" stroke="url(#brand-grad)" stroke-width="2.4" fill="#0b101d" />
+          <circle cx="18" cy="18" r="4.5" fill="url(#brand-grad)" />
+          <defs>
+            <linearGradient id="brand-grad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00d4ff" />
+              <stop offset="100%" stop-color="#9b5cff" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="brand-name">LAPTOP<span>LAB</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-controls="primary-nav"
+        aria-expanded="false"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#showcase" class="nav-link">Showcase</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="https://laptoplab.arrhaamjain.workers.dev/" target="_blank" rel="noopener noreferrer" class="nav-link">Web App</a></li>
+          <li><a href="#download" class="nav-link nav-link-cta">Download</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero section" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-copy reveal">
+          <div class="eyebrow-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Windows 10 &amp; Windows 11 Desktop Application</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title">
+            Know Your Laptop. <span class="text-gradient">Unlock Its Potential.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            LaptopLab is a local-first Windows desktop suite for real hardware diagnostics,
+            repeatable CPU and memory benchmarking, side-by-side laptop comparisons, and
+            structured PDF health reports — without fabricated metrics or cloud lock-in.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#download" class="btn btn-primary btn-lg" id="hero-download-cta">
+              <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download for Windows</span>
+              <span class="cta-pill">Coming Soon</span>
+            </a>
+
+            <a href="https://laptoplab.arrhaamjain.workers.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg" id="hero-dashboard-cta">
+              Open Web Dashboard
+            </a>
+
+            <a href="#features" class="btn btn-secondary btn-lg">
+              Explore Features
+            </a>
+          </div>
+
+          <ul class="hero-facts" aria-label="Core desktop architecture highlights">
+            <li>Runs locally on <code>127.0.0.1</code></li>
+            <li>SQLite test history persistence</li>
+            <li>Transparent sensor availability</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="device-frame">
+            <div class="frame-topbar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="frame-title">LaptopLab Desktop — Windows Suite</span>
+              <span class="frame-status">Local Engine</span>
+            </div>
+
+            <div class="frame-body">
+              <div class="mini-sidebar" aria-hidden="true">
+                <div class="mini-nav-item active">Overview</div>
+                <div class="mini-nav-item">Diagnostics</div>
+                <div class="mini-nav-item">Benchmarks</div>
+                <div class="mini-nav-item">Comparison</div>
+                <div class="mini-nav-item">Reports</div>
+                <div class="mini-nav-item">RGB &amp; Settings</div>
+              </div>
+
+              <div class="mini-workspace">
+                <div class="mini-banner">
+                  <span>Windows Desktop Telemetry &amp; Diagnostics</span>
+                  <span class="mini-badge">Desktop Preview</span>
+                </div>
+
+                <div class="mini-grid">
+                  <div class="mini-card">
+                    <span class="mini-label">Hardware Intelligence</span>
+                    <strong>CPU &middot; GPU &middot; RAM &middot; Battery</strong>
+                    <span class="mini-note">Direct local host probes</span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="mini-label">Benchmark Lab</span>
+                    <strong>CPU &amp; Memory Workloads</strong>
+                    <span class="mini-note">Start / Stop &amp; JSON export</span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="mini-label">Laptop Comparison</span>
+                    <strong>Side-by-Side Diffs</strong>
+                    <span class="mini-note">Filter by brand, CPU &amp; GPU</span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="mini-label">PDF Health Reports</span>
+                    <strong>Snapshot &amp; History</strong>
+                    <span class="mini-note">Saved cleanly to SQLite</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Showcase Section (Genuine Application Captures) -->
+    <section class="section showcase-section" id="showcase" aria-labelledby="showcase-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Product Showcase</span>
+          <h2 id="showcase-heading" class="section-title">Designed for Clarity and Control</h2>
+          <p class="section-desc">
+            Inspect genuine captures from the LaptopLab Windows desktop application across overview
+            telemetry, hardware diagnostics, benchmarking, and side-by-side comparisons.
+          </p>
+        </div>
+
+        <div class="showcase-shell reveal">
+          <div class="showcase-tabs" role="tablist" aria-label="Application workspace previews">
+            <button type="button" class="showcase-tab active" role="tab" aria-selected="true" aria-controls="panel-overview" id="tab-overview" data-panel="panel-overview">
+              Overview Dashboard
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" aria-controls="panel-diagnostics" id="tab-diagnostics" data-panel="panel-diagnostics">
+              Hardware Diagnostics
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" aria-controls="panel-benchmarks" id="tab-benchmarks" data-panel="panel-benchmarks">
+              Benchmark Lab
+            </button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" aria-controls="panel-reports" id="tab-reports" data-panel="panel-reports">
+              Comparisons &amp; Catalog
+            </button>
+          </div>
+
+          <div class="showcase-panels">
+            <div class="showcase-panel active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+              <figure class="showcase-frame">
+                <picture>
+                  <source srcset="assets/screenshots/overview.webp" type="image/webp" />
+                  <img
+                    src="assets/screenshots/overview.png"
+                    alt="LaptopLab Windows desktop Overview Dashboard showing real Intel Core i3-6006U CPU, Intel HD Graphics 520 GPU, 7.9 GB RAM usage, AC battery status, and local FastAPI health."
+                    class="showcase-image"
+                    width="1280"
+                    height="820"
+                    decoding="async"
+                    loading="eager"
+                  />
+                </picture>
+                <figcaption class="showcase-caption">
+                  <strong>Overview Dashboard (Windows Desktop)</strong>
+                  <span>Live local host cards, RGB theme engine, and explicit Unavailable sensor labeling.</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="showcase-panel" id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+              <figure class="showcase-frame">
+                <picture>
+                  <source srcset="assets/screenshots/diagnostics.webp" type="image/webp" />
+                  <img
+                    src="assets/screenshots/diagnostics.png"
+                    alt="LaptopLab Hardware Diagnostics screen displaying Windows 10 host info, processor clock frequency, mounted NTFS storage partitions, and client memory estimate."
+                    class="showcase-image"
+                    width="1280"
+                    height="820"
+                    decoding="async"
+                    loading="lazy"
+                  />
+                </picture>
+                <figcaption class="showcase-caption">
+                  <strong>Hardware, Display &amp; Network Diagnostics</strong>
+                  <span>Detailed OS, partition capacity, browser display telemetry, and network probes.</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="showcase-panel" id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" hidden>
+              <figure class="showcase-frame">
+                <picture>
+                  <source srcset="assets/screenshots/benchmarks.webp" type="image/webp" />
+                  <img
+                    src="assets/screenshots/benchmarks.png"
+                    alt="LaptopLab Browser Benchmark Laboratory with configurable CPU compute and bounded RAM array test controls and JSON export."
+                    class="showcase-image"
+                    width="1280"
+                    height="820"
+                    decoding="async"
+                    loading="lazy"
+                  />
+                </picture>
+                <figcaption class="showcase-caption">
+                  <strong>Browser Benchmark Laboratory</strong>
+                  <span>Repeatable JavaScript CPU and bounded TypedArray memory tests with JSON export.</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="showcase-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+              <figure class="showcase-frame">
+                <picture>
+                  <source srcset="assets/screenshots/comparison-reports.webp" type="image/webp" />
+                  <img
+                    src="assets/screenshots/comparison-reports.png"
+                    alt="LaptopLab Laptop Database and Comparison Engine showing searchable sample laptop catalog entries and action controls."
+                    class="showcase-image"
+                    width="1280"
+                    height="820"
+                    decoding="async"
+                    loading="lazy"
+                  />
+                </picture>
+                <figcaption class="showcase-caption">
+                  <strong>Laptop Database &amp; Side-by-Side Comparison</strong>
+                  <span>SQLite-backed inventory filtering, inspect actions, and difference comparison.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section features-section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Core Capabilities</span>
+          <h2 id="features-heading" class="section-title">Everything Your Laptop Diagnostics Workflow Needs</h2>
+          <p class="section-desc">
+            Built with an emphasis on honest hardware reporting, local privacy, and crisp utility across every module.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+              </svg>
+            </div>
+            <h3>Hardware Intelligence</h3>
+            <p>
+              Detects Windows OS version, processor architecture, logical and physical CPU cores,
+              memory capacity, disk volumes, GPU adapters, battery charge state, and available thermal sensors.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <h3>System Diagnostics</h3>
+            <p>
+              Combines local Windows host telemetry with display resolution, color gamut, refresh-rate
+              estimation, and network latency probes &mdash; clearly labeling unsupported metrics as unavailable.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+            </div>
+            <h3>Performance Benchmarking</h3>
+            <p>
+              Run repeatable CPU compute and bounded memory allocation benchmarks with live progress,
+              start/stop controls, historical logging, and clean JSON export.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="7" height="16" rx="1.5" />
+                <rect x="14" y="4" width="7" height="16" rx="1.5" />
+              </svg>
+            </div>
+            <h3>Laptop Comparisons</h3>
+            <p>
+              Browse, search, filter, and manage laptop entries in a local SQLite catalog, then compare
+              two or more machines side by side with clear specification difference highlights.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="16" y2="17" />
+              </svg>
+            </div>
+            <h3>Health Reports</h3>
+            <p>
+              Generate downloadable PDF system health reports bundling live hardware diagnostics,
+              benchmark results, and timestamps while preserving every snapshot in SQLite history.
+            </p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <h3>RGB Lighting</h3>
+            <p>
+              Personalize the desktop workspace with Rainbow, Cyberpunk, Fire, Ice, and Static RGB visual
+              modes complete with speed, brightness, toggle, and reduced-motion support.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section workflow-section" id="how-it-works" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Architecture &amp; Flow</span>
+          <h2 id="workflow-heading" class="section-title">How LaptopLab Works</h2>
+          <p class="section-desc">
+            Self-contained desktop execution keeps diagnostics tied directly to your Windows hardware.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card reveal">
+            <span class="step-num">01</span>
+            <h3>Launch Desktop App</h3>
+            <p>
+              Open LaptopLab on Windows. Electron initializes a sandboxed desktop window and
+              reserves a local loopback port on <code>127.0.0.1</code>.
+            </p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">02</span>
+            <h3>Local Telemetry Sync</h3>
+            <p>
+              The bundled FastAPI hardware service starts in the background and verifies health before
+              inspecting your actual CPU, RAM, storage, battery, GPU, and sensors.
+            </p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">03</span>
+            <h3>Run Benchmarks &amp; Diffs</h3>
+            <p>
+              Execute safe CPU and memory tests, filter laptop specifications in the local catalog,
+              and track side-by-side differences without leaving the desktop app.
+            </p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">04</span>
+            <h3>Export Reports &amp; History</h3>
+            <p>
+              Save diagnostic snapshots in your user profile&rsquo;s SQLite database and export clean PDF
+              health summaries whenever you need documentation.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Windows System Requirements -->
+    <section class="section requirements-section" id="requirements" aria-labelledby="requirements-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Compatibility</span>
+          <h2 id="requirements-heading" class="section-title">Windows System Requirements</h2>
+          <p class="section-desc">
+            Built specifically for modern 64-bit Windows laptops and desktops.
+          </p>
+        </div>
+
+        <div class="req-grid reveal">
+          <div class="req-card">
+            <span class="req-label">Operating System</span>
+            <strong>Windows 10 or Windows 11 (64-bit / x64)</strong>
+            <p>Tested for native Windows desktop execution without external Python setup.</p>
+          </div>
+          <div class="req-card">
+            <span class="req-label">Memory (RAM)</span>
+            <strong>4 GB minimum (8 GB recommended)</strong>
+            <p>Lightweight Chromium desktop shell paired with an embedded local telemetry process.</p>
+          </div>
+          <div class="req-card">
+            <span class="req-label">Storage Space</span>
+            <strong>~400 MB free disk space</strong>
+            <p>Application data and SQLite history are stored separately under your Windows user profile.</p>
+          </div>
+          <div class="req-card">
+            <span class="req-label">Sensors &amp; Network</span>
+            <strong>Offline-ready core diagnostics</strong>
+            <p>Temperature readings depend on vendor/OS sensor exposure; internet is used only for optional latency checks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="section about-section" id="about" aria-labelledby="about-heading">
+      <div class="container about-shell">
+        <div class="section-header reveal">
+          <span class="section-kicker">About LaptopLab</span>
+          <h2 id="about-heading" class="section-title">
+            Built to Help Users <span class="text-gradient">Understand Their Machines</span>
+          </h2>
+        </div>
+
+        <!-- 1. Our Story + 6. Developer Attribution & Desktop Stack -->
+        <div class="about-editorial-grid">
+          <article class="about-story-card reveal" aria-labelledby="about-story-heading">
+            <span class="editorial-label">01 &middot; Origin</span>
+            <h3 id="about-story-heading">Our Story</h3>
+            <p class="story-lead">
+              LaptopLab started with a simple idea: laptop users deserve a better understanding of their own machines.
+            </p>
+            <p>
+              The project aims to bring hardware intelligence, system diagnostics, performance benchmarking and laptop
+              comparisons together in one accessible desktop application.
+            </p>
+          </article>
+
+          <aside class="about-attribution-card reveal" aria-labelledby="about-attribution-heading">
+            <div class="attribution-header">
+              <span class="editorial-label">Developer Attribution</span>
+              <span class="independent-pill">Independent</span>
+            </div>
+            <h3 id="about-attribution-heading">Project Profile</h3>
+            <dl class="stack-list">
+              <div class="stack-row">
+                <dt>Developer</dt>
+                <dd><code>arrhaamcoder_06</code></dd>
+              </div>
+              <div class="stack-row">
+                <dt>Project</dt>
+                <dd>LaptopLab</dd>
+              </div>
+              <div class="stack-row">
+                <dt>Identity</dt>
+                <dd>Independent software project</dd>
+              </div>
+              <div class="stack-row">
+                <dt>Current platform</dt>
+                <dd>Windows desktop</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <!-- 2. Our Mission & 3. Our Vision -->
+        <div class="about-mv-grid">
+          <article class="mv-card mv-mission reveal" aria-labelledby="about-mission-heading">
+            <div class="mv-head">
+              <span class="mv-kicker">02 &middot; Purpose</span>
+              <h3 id="about-mission-heading">Our Mission</h3>
+            </div>
+            <p>
+              To make laptop technology easier to understand by providing useful tools and clear hardware insights
+              that help users make informed decisions.
+            </p>
+          </article>
+
+          <article class="mv-card mv-vision reveal" aria-labelledby="about-vision-heading">
+            <div class="mv-head">
+              <span class="mv-kicker">03 &middot; Direction</span>
+              <h3 id="about-vision-heading">Our Vision</h3>
+            </div>
+            <p>
+              To grow LaptopLab into a trusted technology platform for laptop intelligence, diagnostics, performance
+              analysis and laptop discovery.
+            </p>
+          </article>
+        </div>
+
+        <!-- 4. What We Stand For -->
+        <div class="about-values-block reveal" aria-labelledby="about-values-heading">
+          <div class="values-header">
+            <span class="editorial-label">04 &middot; Principles</span>
+            <h3 id="about-values-heading">What We Stand For</h3>
+          </div>
+
+          <div class="values-grid">
+            <article class="value-card">
+              <div class="value-accent" aria-hidden="true"></div>
+              <h4>Transparency</h4>
+              <p>Clear and honest hardware information.</p>
+            </article>
+
+            <article class="value-card">
+              <div class="value-accent" aria-hidden="true"></div>
+              <h4>Practical Innovation</h4>
+              <p>Features that solve real user problems.</p>
+            </article>
+
+            <article class="value-card">
+              <div class="value-accent" aria-hidden="true"></div>
+              <h4>User First</h4>
+              <p>A straightforward, useful experience.</p>
+            </article>
+
+            <article class="value-card">
+              <div class="value-accent" aria-hidden="true"></div>
+              <h4>Continuous Improvement</h4>
+              <p>Improving accuracy, coverage and functionality over time.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- 5. Independent Project Statement -->
+        <div class="independent-callout reveal" aria-labelledby="about-independent-heading">
+          <div class="independent-copy">
+            <span class="editorial-label">05 &middot; Independent Project</span>
+            <h3 id="about-independent-heading">Independent Engineering</h3>
+            <p>
+              Built independently by <strong>arrhaamcoder_06</strong>, LaptopLab is an evolving software project driven by
+              curiosity, engineering and the goal of making laptop technology more accessible.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="section download-section" id="download" aria-labelledby="download-heading">
+      <div class="container">
+        <div class="download-card reveal" id="download-release-card">
+          <div class="download-copy">
+            <span class="section-kicker">Windows Release</span>
+            <h2 id="download-heading" class="section-title">Download LaptopLab for Windows</h2>
+            <p class="section-desc">
+              The official signed public installer is being prepared for release. No external account or
+              login is required to run local diagnostics once published.
+            </p>
+            <div class="release-meta">
+              <span><strong>Package:</strong> <code>LaptopLab-Setup.exe</code></span>
+              <span><strong>Architecture:</strong> Windows x64</span>
+              <span><strong>Status:</strong> <span id="release-status-text">Coming Soon</span></span>
+            </div>
+          </div>
+
+          <div class="download-action-box">
+            <!-- Structured CTA container: main.js activates the real anchor automatically when INSTALLER_CONFIG.available is true -->
+            <button
+              type="button"
+              class="btn btn-download-disabled btn-lg"
+              id="official-download-btn"
+              disabled
+              aria-disabled="true"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="download-btn-label">Download Coming Soon</span>
+            </button>
+            <a
+              href="#download"
+              class="btn btn-primary btn-lg"
+              id="official-download-link"
+              hidden
+            >
+              Download LaptopLab-Setup.exe
+            </a>
+            <p class="download-note" id="download-note">
+              Official public installer link will appear here once published.
+            </p>
+            <div class="download-alt-links">
+              <a href="https://laptoplab.arrhaamjain.workers.dev/" target="_blank" rel="noopener noreferrer">Open Live Web Dashboard</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="https://laptoplab.onrender.com/health" target="_blank" rel="noopener noreferrer">API Health Status</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">LAPTOP<span>LAB</span></span>
+        <p>Windows laptop intelligence, diagnostics &amp; benchmarking suite.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer links">
+        <a href="#features">Features</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#about">About</a>
+        <a href="#download">Download</a>
+        <a href="https://laptoplab.arrhaamjain.workers.dev/" target="_blank" rel="noopener noreferrer">Web Dashboard</a>
+      </nav>
+
+      <div class="footer-meta">
+        <p>Developed by <strong>arrhaamcoder_06</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

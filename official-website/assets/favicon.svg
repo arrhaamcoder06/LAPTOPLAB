@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="ll-grad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00d4ff" />
+      <stop offset="100%" stop-color="#9b5cff" />
+    </linearGradient>
+  </defs>
+  <polygon points="18,2 33,10.5 33,25.5 18,34 3,25.5 3,10.5" stroke="url(#ll-grad)" stroke-width="2.5" fill="#06080f" />
+  <circle cx="18" cy="18" r="4.5" fill="url(#ll-grad)" />
+</svg>

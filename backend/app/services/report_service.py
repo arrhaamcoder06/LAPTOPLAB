@@ -17,13 +17,22 @@ from .system_info_service import get_system_diagnostics
 
 
 class ReportGenerateRequest(BaseModel):
-    """Optional client-supplied telemetry (display & browser benchmarks) for PDF generation."""
+    """Optional client-supplied telemetry (visitor device, display, benchmarks) for PDF generation."""
 
     title: str = "LAPTOPLAB System Health Report"
+    visitor_device: Optional[Dict[str, Any]] = None
     display: Optional[Dict[str, Any]] = None
     network: Optional[Dict[str, Any]] = None
     benchmarks: Optional[Dict[str, Any]] = None
     save_snapshot: bool = True
+
+
+def _pick_first(mapping: Dict[str, Any], *keys: str) -> Any:
+    """Return the first non-None value matching any candidate key."""
+    for key in keys:
+        if key in mapping and mapping[key] is not None:
+            return mapping[key]
+    return None
 
 
 def _pdf_safe(value: Any) -> str:
@@ -173,10 +182,47 @@ def build_health_report_bundle(
     pdf.alias_nb_pages()
     pdf.add_page()
 
-    # 1. System Information
+    # 0. Visitor Device Summary (Browser-Reported Only)
+    visitor = request.visitor_device or {}
+    if visitor:
+        v_ram = _pick_first(visitor, "deviceMemoryGb", "ram_gb_approx")
+        v_ram_note = _pick_first(visitor, "ramNote", "ram_note")
+        if v_ram is not None:
+            note_suffix = v_ram_note or "Browser Estimate - capped at 8 GB by spec"
+            v_ram_str = f"~{v_ram} GB ({note_suffix})"
+        else:
+            v_ram_str = str(v_ram_note) if v_ram_note else "Unavailable"
+
+        v_cpu = _pick_first(visitor, "cpuThreads", "cpu_threads")
+        v_cpu_str = f"{v_cpu} logical threads (Browser API)" if v_cpu is not None else "Unavailable"
+
+        raw_gpu = _pick_first(visitor, "gpuRenderer", "gpu_renderer")
+        v_gpu = str(raw_gpu) if raw_gpu else "Unavailable"
+
+        bat_supported = bool(_pick_first(visitor, "batterySupported", "battery_supported"))
+        bat_pct = _pick_first(visitor, "batteryLevelPct", "battery_level_pct")
+        bat_charging = bool(_pick_first(visitor, "batteryCharging", "battery_charging"))
+        v_bat = (
+            f"{bat_pct}% ({'Charging' if bat_charging else 'Discharging'})"
+            if bat_supported and bat_pct is not None
+            else "Unavailable"
+        )
+        pdf.add_section(
+            "0. Visitor Device (Browser Probes Only)",
+            [
+                ("Visitor Device RAM", v_ram_str, v_ram is not None),
+                ("Visitor Logical CPU Threads", v_cpu_str, v_cpu is not None),
+                ("Visitor WebGL GPU Renderer", v_gpu, bool(raw_gpu)),
+                ("Visitor Battery (Browser API)", v_bat, bat_supported and bat_pct is not None),
+            ],
+            accent_rgb=(0, 240, 255),
+        )
+
+    # 1. Backend Server System Information
     pdf.add_section(
-        "1. System Information",
+        "1. Backend Server System Information",
         [
+            ("Telemetry Scope", "Backend Server Host (Render / Local API Host)", True),
             ("Operating System", f"{os_info['system']} {os_info['release']} ({os_info['architecture']})", True),
             ("Platform Build", os_info["platform"], True),
             ("Hostname", os_info["hostname"], True),
@@ -186,7 +232,7 @@ def build_health_report_bundle(
         accent_rgb=(0, 240, 255),
     )
 
-    # 2. CPU Information & Usage
+    # 2. Backend Server CPU Information & Usage
     freq = cpu_info.get("frequency") or {}
     freq_str = f"{round(freq['current_mhz'])} MHz" if freq.get("current_mhz") else "Unavailable"
     cpu_temp_str = (
@@ -195,7 +241,7 @@ def build_health_report_bundle(
         else "Unavailable (Not exposed on host)"
     )
     pdf.add_section(
-        "2. Processor (CPU) & Usage",
+        "2. Backend Server Processor (CPU) & Usage",
         [
             ("Processor Model", cpu_info["processor_name"], cpu_info["processor_name"] != "Unavailable"),
             ("Physical / Logical Cores", f"{cpu_info['physical_cores']} physical / {cpu_info['logical_cores']} logical", cpu_info["logical_cores"] is not None),
@@ -206,14 +252,14 @@ def build_health_report_bundle(
         accent_rgb=(41, 121, 255),
     )
 
-    # 3. RAM Usage
+    # 3. Backend Server RAM Usage
     pdf.add_section(
-        "3. Memory (RAM) Usage",
+        "3. Backend Server Memory (RAM) Usage",
         [
-            ("Total Physical RAM", f"{mem_info['total_gb']} GB" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
-            ("Used / Available RAM", f"{mem_info['used_gb']} GB used / {mem_info['available_gb']} GB free" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
-            ("RAM Utilization", f"{mem_info['percent_used']}%" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
-            ("Swap Usage", f"{mem_info.get('swap_used_gb')} / {mem_info.get('swap_total_gb')} GB" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
+            ("Total Server Physical RAM", f"{mem_info['total_gb']} GB" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
+            ("Server Used / Available RAM", f"{mem_info['used_gb']} GB used / {mem_info['available_gb']} GB free" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
+            ("Server RAM Utilization", f"{mem_info['percent_used']}%" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
+            ("Server Swap Usage", f"{mem_info.get('swap_used_gb')} / {mem_info.get('swap_total_gb')} GB" if mem_info["supported"] else "Unavailable", mem_info["supported"]),
         ],
         accent_rgb=(168, 85, 247),
     )

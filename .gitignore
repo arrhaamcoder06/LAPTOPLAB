@@ -25,3 +25,11 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Electron / Packaging / Builds
+node_modules/
+dist/
+build/
+backend_dist/
+*.backup
+*.bak

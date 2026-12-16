@@ -260,6 +260,7 @@ def get_memory_info() -> Dict[str, Any]:
         swap = psutil.swap_memory()
         return {
             "supported": True,
+            "scope": "backend_server",
             "total_bytes": vm.total,
             "total_gb": _bytes_to_gb(vm.total),
             "available_gb": _bytes_to_gb(vm.available),
@@ -490,6 +491,8 @@ def get_system_diagnostics() -> Dict[str, Any]:
 
     return {
         "collected_at": datetime.now(timezone.utc).isoformat(),
+        "scope": "backend_server",
+        "scope_note": "Hardware telemetry of the host running the FastAPI backend (not the visitor's browser device when deployed remotely).",
         "os": os_info,
         "cpu": cpu_info,
         "memory": memory_info,

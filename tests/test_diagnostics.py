@@ -255,3 +255,30 @@ def test_cpu_temperature_unavailable_when_no_sensors() -> None:
     assert res["available"] is False
     assert res["celsius"] is None
     assert res["source"] == "Unavailable"
+
+
+def test_temperature_sweep_deduplicates_shared_sensor_queries() -> None:
+    """Verify CPU + GPU temperature enrichment shares one LHM HTTP and one Windows CIM probe per sweep."""
+    temperature_service.clear_temperature_cache()
+    with patch.object(temperature_service.platform, "system", return_value="Windows"), patch.object(
+        temperature_service, "_query_lhm_http", return_value=None
+    ) as mock_lhm, patch.object(
+        temperature_service,
+        "_query_windows_cim_temperatures",
+        return_value={"thermal_zones": [], "lhm_sensors": []},
+    ) as mock_cim, patch.object(
+        system_info_service,
+        "_read_nvidia_smi_gpus",
+        return_value=[],
+    ), patch.object(
+        system_info_service,
+        "_read_windows_gpus",
+        return_value=[{"name": "Intel(R) HD Graphics 520", "provider": "Intel Corporation", "temperature_celsius": None}],
+    ):
+        summary = system_info_service.get_temperature_summary()
+
+    assert summary["cpu"]["temperature_available"] is False
+    assert summary["gpu"]["supported"] is True
+    assert mock_lhm.call_count == 1
+    assert mock_cim.call_count == 1
+    temperature_service.clear_temperature_cache()
